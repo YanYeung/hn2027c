@@ -74,7 +74,9 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                       ? `${kit.partGroups.length} 项套件`
                       : kit.supportsTargetSearchDemo
                         ? `${kit.partGroups.length} 大组件`
-                        : `${kit.partCount} 件零件`}
+                        : kit.supportsComplexInspectionDemo
+                          ? `${kit.partCount} 件发货器材`
+                          : `${kit.partCount} 件零件`}
                   </span>
                   <span className="text-line-strong">·</span>
                   <span>
@@ -82,7 +84,9 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                       ? `${kit.stepCount} 步组装与接线`
                       : kit.supportsTargetSearchDemo
                         ? `${kit.stepCount} 步架设调试`
-                        : `${kit.stepCount} 步拼装`}
+                        : kit.supportsComplexInspectionDemo
+                          ? `${kit.stepCount} 步拼接调姿`
+                          : `${kit.stepCount} 步拼装`}
                   </span>
                 </div>
 

@@ -1,3 +1,4 @@
+import { complexInspectionKit } from './complexInspectionKit';
 import { mobilePlatformKit } from './mobilePlatformKit';
 import { precisionGridKit } from './precisionGridKit';
 import { targetSearchKit } from './targetSearchKit';
@@ -11,6 +12,7 @@ export const PROP_KITS: PropKitDefinition[] = [
   precisionGridKit,
   mobilePlatformKit,
   targetSearchKit,
+  complexInspectionKit,
 ];
 
 /**
@@ -18,8 +20,8 @@ export const PROP_KITS: PropKitDefinition[] = [
  */
 export const UPCOMING_KIT_SLOTS: UpcomingKitSlot[] = [
   {
-    id: 'upcoming-prop-04',
-    code: '组件 04',
+    id: 'upcoming-prop-05',
+    code: '组件 05',
     title: '后续竞赛道具 · 扩展位',
     category: '待接入组件',
     note: '复用统一浅色工坊视觉、爆炸拆解视图、局部特写镜头与零件高亮导览体系。',

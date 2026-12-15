@@ -39,7 +39,7 @@ export function TopBar({
         {/* Zone 2: Primary Navigation Links */}
         <nav
           aria-label="道具切换导航"
-          className="hidden items-center gap-7 md:flex"
+          className="hidden items-center gap-5 md:flex lg:gap-7"
         >
           <button
             type="button"

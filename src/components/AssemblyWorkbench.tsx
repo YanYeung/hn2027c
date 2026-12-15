@@ -13,12 +13,14 @@ import {
   Focus,
   Layers,
   MoveHorizontal,
+  PackageCheck,
   PanelRightClose,
   PanelRightOpen,
   Pause,
   Play,
   RotateCcw,
   RotateCw,
+  Ruler,
   Scan,
   SlidersHorizontal,
   Tag,
@@ -27,6 +29,11 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import {
+  CLEARANCE_MAX_MM,
+  CLEARANCE_MIN_MM,
+  DEFAULT_COMPLEX_INSPECTION_STATE,
+} from '../kits/complexInspectionKit';
+import {
   BAR_MAX_HEIGHT_MM,
   BAR_MIN_HEIGHT_MM,
   DEFAULT_TARGET_SEARCH_STATE,
@@ -34,6 +41,7 @@ import {
   TARGET_LETTER_OPTIONS,
 } from '../kits/targetSearchKit';
 import type {
+  ComplexInspectionInteractiveState,
   PropKitDefinition,
   TargetOrientation,
   TargetSearchInteractiveState,
@@ -45,6 +53,7 @@ import {
 import { PartGroupThumbnail } from './BlueprintThumbnails';
 import { CuttingSheetModal } from './CuttingSheetModal';
 import { PartProfileModal } from './PartProfileModal';
+import { ShippingPartsModal } from './ShippingPartsModal';
 import {
   WiringDiagramModal,
   type WiringDiagramView,
@@ -89,11 +98,20 @@ export function AssemblyWorkbench({
   const [isTargetAutoSlide, setIsTargetAutoSlide] = useState(false);
   const [targetControlsOpen, setTargetControlsOpen] = useState(true);
 
+  // Complex Inspection interactive demo state (used when kit.supportsComplexInspectionDemo is true)
+  const [complexInspectionState, setComplexInspectionState] =
+    useState<ComplexInspectionInteractiveState>(
+      DEFAULT_COMPLEX_INSPECTION_STATE
+    );
+  const [isHoopAutoSwing, setIsHoopAutoSwing] = useState(false);
+  const [inspectionControlsOpen, setInspectionControlsOpen] = useState(true);
+
   // Kit-specific reference modals
   const [cuttingSheetOpen, setCuttingSheetOpen] = useState(false);
   const [profilePartIndex, setProfilePartIndex] = useState<number | null>(null);
   const [wiringDiagramView, setWiringDiagramView] =
     useState<WiringDiagramView | null>(null);
+  const [shippingPartsOpen, setShippingPartsOpen] = useState(false);
 
   // Reset state cleanly when switching to a different prop kit
   useEffect(() => {
@@ -109,9 +127,13 @@ export function AssemblyWorkbench({
     setTargetSearchState(DEFAULT_TARGET_SEARCH_STATE);
     setIsTargetAutoSlide(false);
     setTargetControlsOpen(true);
+    setComplexInspectionState(DEFAULT_COMPLEX_INSPECTION_STATE);
+    setIsHoopAutoSwing(false);
+    setInspectionControlsOpen(true);
     setCuttingSheetOpen(false);
     setProfilePartIndex(null);
     setWiringDiagramView(null);
+    setShippingPartsOpen(false);
   }, [kit.id]);
 
   const currentStep = kit.steps[stepIndex] ?? kit.steps[0];
@@ -280,6 +302,77 @@ export function AssemblyWorkbench({
     return () => window.cancelAnimationFrame(rafId);
   }, [isTargetAutoSlide, kit.supportsTargetSearchDemo]);
 
+  // Smoothly interpolate Complex Inspection hoop rotation angle when switching Vertical / Horizontal
+  useEffect(() => {
+    if (!kit.supportsComplexInspectionDemo) return;
+    if (
+      Math.abs(
+        complexInspectionState.hoopAngleBlendDeg -
+          complexInspectionState.hoopAngleDeg
+      ) < 0.15
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const degPerSec = 175;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      let stillMoving = false;
+      setComplexInspectionState((prev) => {
+        const diff = prev.hoopAngleDeg - prev.hoopAngleBlendDeg;
+        if (Math.abs(diff) <= degPerSec * dt) {
+          return { ...prev, hoopAngleBlendDeg: prev.hoopAngleDeg };
+        }
+        stillMoving = true;
+        return {
+          ...prev,
+          hoopAngleBlendDeg: prev.hoopAngleBlendDeg + Math.sign(diff) * degPerSec * dt,
+        };
+      });
+
+      if (stillMoving) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    kit.supportsComplexInspectionDemo,
+    complexInspectionState.hoopAngleDeg,
+    complexInspectionState.hoopAngleBlendDeg,
+  ]);
+
+  // Smooth auto-swing demonstration between Vertical (0°) and Horizontal (90°)
+  useEffect(() => {
+    if (!isHoopAutoSwing || !kit.supportsComplexInspectionDemo) return;
+
+    let rafId = 0;
+    let phase = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      phase += dt * 1.15;
+      const angle = Math.round(((1 - Math.cos(phase)) * 0.5) * 90);
+      setComplexInspectionState((prev) => ({
+        ...prev,
+        hoopAngleDeg: angle,
+        hoopAngleBlendDeg: angle,
+      }));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isHoopAutoSwing, kit.supportsComplexInspectionDemo]);
+
   const goToStep = useCallback(
     (targetIdx: number, autoPlay = false) => {
       const clamped = Math.max(0, Math.min(kit.steps.length - 1, targetIdx));
@@ -328,6 +421,7 @@ export function AssemblyWorkbench({
       if (nextExploded) {
         setIsMotionDemo(false);
         setIsTargetAutoSlide(false);
+        setIsHoopAutoSwing(false);
       }
       viewportRef.current?.goToPreset(
         kit.defaultCamera,
@@ -426,6 +520,10 @@ export function AssemblyWorkbench({
           setWiringDiagramView(null);
           return;
         }
+        if (shippingPartsOpen) {
+          setShippingPartsOpen(false);
+          return;
+        }
         if (focusId) {
           toggleFocusView(null);
           return;
@@ -439,7 +537,8 @@ export function AssemblyWorkbench({
       if (
         cuttingSheetOpen ||
         profilePartIndex !== null ||
-        wiringDiagramView !== null
+        wiringDiagramView !== null ||
+        shippingPartsOpen
       ) {
         return;
       }
@@ -475,6 +574,7 @@ export function AssemblyWorkbench({
     kit.steps.length,
     profilePartIndex,
     selectedPartIndex,
+    shippingPartsOpen,
     stepIndex,
     toggleFocusView,
     wiringDiagramView,
@@ -497,6 +597,11 @@ export function AssemblyWorkbench({
           motionPosition={motionPosition}
           targetSearchState={
             kit.supportsTargetSearchDemo ? targetSearchState : undefined
+          }
+          complexInspectionState={
+            kit.supportsComplexInspectionDemo
+              ? complexInspectionState
+              : undefined
           }
           selectedPartIndex={selectedPartIndex}
           hoveredPartIndex={hoveredPartIndex}
@@ -535,6 +640,17 @@ export function AssemblyWorkbench({
             >
               <Cable className="h-3.5 w-3.5" />
               <span>高清接线图解</span>
+            </button>
+          )}
+
+          {kit.supportsShippingPartsModal && (
+            <button
+              type="button"
+              onClick={() => setShippingPartsOpen(true)}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-workshop/40 bg-surface px-3 py-1.5 text-[12.5px] font-medium text-workshop shadow-xs transition-colors hover:bg-workshop hover:text-white"
+            >
+              <PackageCheck className="h-3.5 w-3.5" />
+              <span>发货实物对照</span>
             </button>
           )}
 
@@ -874,6 +990,165 @@ export function AssemblyWorkbench({
               </div>
             )}
 
+          {/* Complex Inspection Interactive Hoop Angle / 500mm Clearance / Dimension Ruler Tray */}
+          {kit.supportsComplexInspectionDemo &&
+            dockOpen &&
+            inspectionControlsOpen &&
+            !exploded &&
+            (stepIndex === 0 || stepIndex === kit.steps.length - 1) && (
+              <div className="pointer-events-auto w-full max-w-[800px] rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 shadow-md">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                  <div className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-workshop" />
+                    <span>Ø700mm 圆环姿态（水平 / 垂直）与 500mm 净距调节</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComplexInspectionState((prev) => ({
+                          ...prev,
+                          showDimensions: !prev.showDimensions,
+                        }))
+                      }
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                        complexInspectionState.showDimensions
+                          ? 'border-workshop/40 bg-workshop-pale text-workshop'
+                          : 'border-line bg-surface-soft text-ink-muted hover:border-workshop hover:text-workshop'
+                      }`}
+                    >
+                      <Ruler className="h-3 w-3" />
+                      <span>尺寸标尺</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsHoopAutoSwing((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                        isHoopAutoSwing
+                          ? 'border-workshop bg-workshop text-white'
+                          : 'border-line-strong bg-surface text-ink hover:border-workshop hover:text-workshop'
+                      }`}
+                    >
+                      <RotateCw className="h-3 w-3" />
+                      <span>{isHoopAutoSwing ? '停止翻转' : '演示翻转'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsHoopAutoSwing(false);
+                        setComplexInspectionState((prev) => ({
+                          ...DEFAULT_COMPLEX_INSPECTION_STATE,
+                          hoopAngleBlendDeg: prev.hoopAngleBlendDeg,
+                        }));
+                      }}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-line bg-surface-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-muted transition-colors hover:border-workshop hover:text-workshop"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      <span>恢复标准</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {/* Left: Hoop Angle Control (Vertical 0° / Tilted / Horizontal 90°) */}
+                  <div className="rounded-md border border-line bg-bench px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
+                        R1 圆环角度
+                      </span>
+                      <div className="inline-flex rounded border border-line bg-surface p-0.5">
+                        {[
+                          { deg: 0, label: '垂直 0°' },
+                          { deg: 45, label: '45°' },
+                          { deg: 90, label: '水平 90°' },
+                        ].map((preset) => (
+                          <button
+                            key={preset.deg}
+                            type="button"
+                            onClick={() => {
+                              setIsHoopAutoSwing(false);
+                              setComplexInspectionState((prev) => ({
+                                ...prev,
+                                hoopAngleDeg: preset.deg,
+                              }));
+                            }}
+                            className={`whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                              Math.abs(
+                                complexInspectionState.hoopAngleDeg - preset.deg
+                              ) < 2
+                                ? 'bg-workshop text-white'
+                                : 'text-ink-muted hover:text-ink'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <input
+                        type="range"
+                        min={0}
+                        max={90}
+                        step={1}
+                        value={Math.round(complexInspectionState.hoopAngleDeg)}
+                        onChange={(e) => {
+                          setIsHoopAutoSwing(false);
+                          const deg = Number(e.target.value);
+                          setComplexInspectionState((prev) => ({
+                            ...prev,
+                            hoopAngleDeg: deg,
+                            hoopAngleBlendDeg: deg,
+                          }));
+                        }}
+                        aria-label="圆环水平与垂直角度调节（0至90度）"
+                        className="workshop-range flex-1"
+                      />
+                      <span className="w-[46px] shrink-0 text-right font-mono text-[11px] font-semibold text-ink tabular-nums">
+                        {Math.round(complexInspectionState.hoopAngleBlendDeg)}°
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right: Hoop-to-Crossbar Vertical Clearance Control (Default 500mm) */}
+                  <div className="rounded-md border border-line bg-bench px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
+                        环顶至横杆底部间距
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                        赛规标准约 500 mm
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <input
+                        type="range"
+                        min={CLEARANCE_MIN_MM}
+                        max={CLEARANCE_MAX_MM}
+                        step={10}
+                        value={complexInspectionState.clearanceMm}
+                        onChange={(e) =>
+                          setComplexInspectionState((prev) => ({
+                            ...prev,
+                            clearanceMm: Number(e.target.value),
+                          }))
+                        }
+                        aria-label="圆环最高点与横杆底部间距（400至560毫米）"
+                        className="workshop-range flex-1"
+                      />
+                      <span className="w-[54px] shrink-0 text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
+                        {complexInspectionState.clearanceMm} mm
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
           {/* Unified Collapsible Bottom Control Dock */}
           {dockOpen ? (
             <div className="pointer-events-auto flex w-full max-w-[800px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-line-strong bg-surface px-3 py-2 shadow-md">
@@ -1051,6 +1326,30 @@ export function AssemblyWorkbench({
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">姿态调试</span>
+                  </button>
+                )}
+
+                {kit.supportsComplexInspectionDemo && !exploded && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (stepIndex > 0 && stepIndex < kit.steps.length - 1) {
+                        goToStep(kit.steps.length - 1, false);
+                        setInspectionControlsOpen(true);
+                        return;
+                      }
+                      setInspectionControlsOpen((prev) => !prev);
+                    }}
+                    title="展开或收起圆环角度与 500mm 间距调试面板"
+                    className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded border px-2 text-[11.5px] font-medium transition-colors ${
+                      inspectionControlsOpen &&
+                      (stepIndex === 0 || stepIndex === kit.steps.length - 1)
+                        ? 'border-workshop/40 bg-workshop-pale text-workshop'
+                        : 'border-line text-ink-muted hover:border-workshop hover:text-workshop'
+                    }`}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">圆环调姿</span>
                   </button>
                 )}
 
@@ -1382,6 +1681,17 @@ export function AssemblyWorkbench({
                   <span>打开主控盒高清俯视接线图</span>
                 </button>
               )}
+
+              {kit.supportsShippingPartsModal && (
+                <button
+                  type="button"
+                  onClick={() => setShippingPartsOpen(true)}
+                  className="flex w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:border-workshop hover:text-workshop"
+                >
+                  <PackageCheck className="h-4 w-4 text-workshop" />
+                  <span>查看 10 件发货清单实物照片</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -1438,6 +1748,14 @@ export function AssemblyWorkbench({
           open={wiringDiagramView !== null}
           initialView={wiringDiagramView}
           onClose={() => setWiringDiagramView(null)}
+        />
+      )}
+
+      {/* Complex Inspection Shipping Parts Photo Reference Modal */}
+      {kit.supportsShippingPartsModal && shippingPartsOpen && (
+        <ShippingPartsModal
+          open={shippingPartsOpen}
+          onClose={() => setShippingPartsOpen(false)}
         />
       )}
     </div>

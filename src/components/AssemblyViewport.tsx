@@ -11,6 +11,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type {
   BuiltKitScene,
   CameraPreset,
+  ComplexInspectionInteractiveState,
   PropKitDefinition,
   TargetSearchInteractiveState,
 } from '../kits/types';
@@ -28,6 +29,7 @@ interface AssemblyViewportProps {
   focusId: string | null;
   motionPosition: number;
   targetSearchState?: TargetSearchInteractiveState;
+  complexInspectionState?: ComplexInspectionInteractiveState;
   selectedPartIndex: number | null;
   hoveredPartIndex: number | null;
   showLabels: boolean;
@@ -72,6 +74,7 @@ export const AssemblyViewport = forwardRef<
     focusId,
     motionPosition,
     targetSearchState,
+    complexInspectionState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,
@@ -96,6 +99,7 @@ export const AssemblyViewport = forwardRef<
     focusId,
     motionPosition,
     targetSearchState,
+    complexInspectionState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,
@@ -110,6 +114,7 @@ export const AssemblyViewport = forwardRef<
     focusId,
     motionPosition,
     targetSearchState,
+    complexInspectionState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,
@@ -348,6 +353,7 @@ export const AssemblyViewport = forwardRef<
         focusId: p.focusId,
         motionPosition: p.motionPosition,
         targetSearchState: p.targetSearchState,
+        complexInspectionState: p.complexInspectionState,
       });
 
       const activeIndices = new Set<number>();
@@ -890,6 +896,7 @@ export const AssemblyViewport = forwardRef<
     focusId,
     motionPosition,
     targetSearchState,
+    complexInspectionState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,

@@ -299,6 +299,282 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
     );
   }
 
+  if (kitId === 'complex-inspection') {
+    return (
+      <svg
+        viewBox="0 0 360 220"
+        className="h-full w-full select-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ciDomeGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="55%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#d97706" />
+          </linearGradient>
+          <linearGradient id="ciPoleGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#eab308" />
+            <stop offset="45%" stopColor="#fde047" />
+            <stop offset="100%" stopColor="#ca8a04" />
+          </linearGradient>
+          <linearGradient id="ciBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fde047" />
+            <stop offset="60%" stopColor="#eab308" />
+            <stop offset="100%" stopColor="#ca8a04" />
+          </linearGradient>
+        </defs>
+
+        {/* Subtle floor baseline (y = 194, exact 1:10 scale: 1px = 10mm) */}
+        <line
+          x1="96"
+          y1="194"
+          x2="264"
+          y2="194"
+          stroke="#cbd5d0"
+          strokeWidth="0.9"
+          strokeDasharray="4 3"
+        />
+
+        {/* Ground contact shadows beneath the two Ø200mm hemispherical bases */}
+        <ellipse cx="140.5" cy="194.5" rx="14.5" ry="2.8" fill="#1c2825" fillOpacity="0.11" />
+        <ellipse cx="219.5" cy="194.5" rx="14.5" ry="2.8" fill="#1c2825" fillOpacity="0.11" />
+
+        {/* === CAD ENGINEERING DIMENSION CALLOUTS (Exact 1:10 scale: 1px = 10mm) === */}
+        {/* 1. Top crossbar 1000mm (100px) & pole span ~800mm (79px) */}
+        <g stroke="#006d5b" strokeWidth="0.85" strokeOpacity="0.6" fill="none">
+          <line x1="130" y1="30" x2="230" y2="30" />
+          <line x1="130" y1="26.5" x2="130" y2="48" strokeDasharray="2 2" />
+          <line x1="230" y1="26.5" x2="230" y2="48" strokeDasharray="2 2" />
+          <circle cx="130" cy="30" r="1.6" fill="#006d5b" />
+          <circle cx="230" cy="30" r="1.6" fill="#006d5b" />
+        </g>
+        <text
+          x="180"
+          y="23.5"
+          textAnchor="middle"
+          fill="#006d5b"
+          fontSize="9.2"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
+        >
+          横杆 1000 mm（跨距 ~800 mm）
+        </text>
+
+        {/* 2. Right-side 1500mm (150px) total vertical pole height dimension */}
+        <g stroke="#006d5b" strokeWidth="0.85" strokeOpacity="0.6" fill="none">
+          <line x1="252" y1="41" x2="252" y2="194" />
+          <line x1="224" y1="41" x2="256" y2="41" strokeDasharray="2 2" />
+          <line x1="233" y1="194" x2="256" y2="194" strokeDasharray="2 2" />
+          <circle cx="252" cy="41" r="1.6" fill="#006d5b" />
+          <circle cx="252" cy="194" r="1.6" fill="#006d5b" />
+        </g>
+        <text
+          x="260"
+          y="120"
+          fill="#006d5b"
+          fontSize="9.2"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
+        >
+          竖杆 1500 mm
+        </text>
+        <text
+          x="260"
+          y="132"
+          fill="#586661"
+          fontSize="8.2"
+          fontWeight="500"
+          fontFamily="Noto Sans SC, sans-serif"
+        >
+          (75cm × 2 拼接)
+        </text>
+
+        {/* 3. Center 500mm (50px) clearance between crossbar bottom (y=53.4) and hoop top (y=103.4) */}
+        <g stroke="#006d5b" strokeWidth="0.95" strokeOpacity="0.72" fill="none">
+          <line x1="180" y1="53.5" x2="180" y2="103.5" strokeDasharray="2.8 2.2" />
+          <line x1="175" y1="53.5" x2="185" y2="53.5" />
+          <line x1="175" y1="103.5" x2="185" y2="103.5" />
+        </g>
+        <text
+          x="187"
+          y="81"
+          fill="#006d5b"
+          fontSize="9.2"
+          fontWeight="700"
+          fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
+        >
+          500 mm
+        </text>
+
+        {/* === STRUCTURAL MODEL (Exact 1:10 scale) === */}
+        {/* Left & Right 1.5m Two-Piece Spliced Vertical Poles (150px tall, 3px slender Ø25mm) */}
+        <g>
+          {/* Left pole: x=139..142, y=41..191 */}
+          <rect
+            x="139"
+            y="41.5"
+            width="3"
+            height="149.5"
+            rx="1"
+            fill="url(#ciPoleGrad)"
+            stroke="#a16207"
+            strokeWidth="0.55"
+          />
+          {/* Left top cap & 75cm midpoint splice ring (y=116.5) */}
+          <rect x="138.8" y="40.5" width="3.4" height="2" rx="0.5" fill="#1e252a" />
+          <rect x="138.8" y="116" width="3.4" height="1.8" rx="0.4" fill="#1e252a" />
+
+          {/* Right pole: x=218..221, y=41..191 */}
+          <rect
+            x="218"
+            y="41.5"
+            width="3"
+            height="149.5"
+            rx="1"
+            fill="url(#ciPoleGrad)"
+            stroke="#a16207"
+            strokeWidth="0.55"
+          />
+          {/* Right top cap & 75cm midpoint splice ring (y=116.5) */}
+          <rect x="217.8" y="40.5" width="3.4" height="2" rx="0.5" fill="#1e252a" />
+          <rect x="217.8" y="116" width="3.4" height="1.8" rx="0.4" fill="#1e252a" />
+        </g>
+
+        {/* 2 Yellow Hemispherical Weighted Dome Bases (Ø200×105mm -> 20×10.5px) */}
+        <g stroke="#b45309" strokeWidth="0.8">
+          <path d="M130.5,194 A10,10.5 0 0,1 150.5,194 Z" fill="url(#ciDomeGrad)" />
+          <ellipse cx="140.5" cy="194" rx="10" ry="1.6" fill="#b45309" stroke="none" />
+          <path d="M209.5,194 A10,10.5 0 0,1 229.5,194 Z" fill="url(#ciDomeGrad)" />
+          <ellipse cx="219.5" cy="194" rx="10" ry="1.6" fill="#b45309" stroke="none" />
+        </g>
+
+        {/* Top 1m Yellow Horizontal Crossbar (1000mm -> 100px, y=52 center, x=130..230) */}
+        <g>
+          <rect
+            x="130"
+            y="50.5"
+            width="100"
+            height="3"
+            rx="1.2"
+            fill="url(#ciBarGrad)"
+            stroke="#a16207"
+            strokeWidth="0.55"
+          />
+          <rect x="129.4" y="50.4" width="2.2" height="3.2" rx="0.6" fill="#1e252a" />
+          <rect x="228.4" y="50.4" width="2.2" height="3.2" rx="0.6" fill="#1e252a" />
+        </g>
+
+        {/* Upper 2 Black Cross Swivel Clips (C1 — compact proportional 5.2×6px) */}
+        <g fill="#1e252a" stroke="#0f172a" strokeWidth="0.55">
+          <rect x="137.9" y="49" width="5.2" height="6" rx="1.1" />
+          <rect x="216.9" y="49" width="5.2" height="6" rx="1.1" />
+        </g>
+
+        {/* Ø700mm Red Agility Hoop (70px diameter -> R=35px, center (180, 138.5)) */}
+        {/* Horizontal 90° swivel preview ellipse (exact matching rx=35px!) */}
+        <ellipse
+          cx="180"
+          cy="138.5"
+          rx="35"
+          ry="8.5"
+          fill="none"
+          stroke="#e03a2e"
+          strokeWidth="1.2"
+          strokeDasharray="3.5 2.5"
+          strokeOpacity="0.48"
+        />
+        {/* Vertical 0° hoop ring (outer R=35px, stroke 2.4px -> 103.5 top to 173.5 bottom) */}
+        <circle
+          cx="180"
+          cy="138.5"
+          r="33.8"
+          fill="none"
+          stroke="#dc2626"
+          strokeWidth="2.4"
+        />
+        {/* Bottom black joiner sleeve on hoop */}
+        <rect x="177.5" y="171.2" width="5" height="2.8" rx="0.6" fill="#1e252a" />
+
+        {/* Hoop diameter callout inside ring */}
+        <line
+          x1="149"
+          y1="138.5"
+          x2="211"
+          y2="138.5"
+          stroke="#006d5b"
+          strokeWidth="0.75"
+          strokeOpacity="0.42"
+          strokeDasharray="2.5 2.5"
+        />
+        <text
+          x="180"
+          y="134"
+          textAnchor="middle"
+          fill="#006d5b"
+          fontSize="8.8"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
+        >
+          Ø700 mm
+        </text>
+
+        {/* Lower 2 Black Hoop Swivel Clips (C2 — compact proportional 8.5×4.4px bridging pole to ring) */}
+        <g fill="#1e252a" stroke="#0f172a" strokeWidth="0.55">
+          <rect x="138.4" y="136.3" width="8.6" height="4.4" rx="1" />
+          <rect x="213" y="136.3" width="8.6" height="4.4" rx="1" />
+        </g>
+
+        {/* Left-side subtle annotation for 360° swivel & bases */}
+        <g
+          fontFamily="Noto Sans SC, PingFang SC, sans-serif"
+          fontSize="8.5"
+          fill="#586661"
+          fontWeight="500"
+        >
+          <text x="120" y="141" textAnchor="end">
+            360° 旋转卡扣
+          </text>
+          <line
+            x1="123"
+            y1="138.5"
+            x2="136"
+            y2="138.5"
+            stroke="#586661"
+            strokeWidth="0.7"
+            strokeOpacity="0.55"
+          />
+          <text x="120" y="191" textAnchor="end">
+            半圆配重底座
+          </text>
+          <line
+            x1="123"
+            y1="188.5"
+            x2="131"
+            y2="188.5"
+            stroke="#586661"
+            strokeWidth="0.7"
+            strokeOpacity="0.55"
+          />
+        </g>
+
+        {/* Bottom concise caption bar */}
+        <g
+          fontFamily="Noto Sans SC, PingFang SC, sans-serif"
+          fontSize="9.5"
+          fill="#586661"
+          fontWeight="500"
+        >
+          <text x="16" y="211">
+            圆环支持水平 / 垂直调节
+          </text>
+          <text x="344" y="211" textAnchor="end">
+            5 步拼接与调姿
+          </text>
+        </g>
+      </svg>
+    );
+  }
+
   // 1-meter belt-driven 2040 linear stage + Arduino UNO / CNC Shield V3 wiring preview
   return (
     <svg
@@ -492,6 +768,53 @@ export function PartGroupThumbnail({
             </text>
             <rect x="34" y="10" width="22" height="22" rx="1.5" fill="#e5d4b3" stroke="#7c5330" strokeWidth="1.3" />
             <rect x="41" y="16" width="8" height="10" rx="1" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+          </g>
+        )}
+      </svg>
+    );
+  }
+
+  if (kitId === 'complex-inspection') {
+    return (
+      <svg viewBox="0 0 64 42" className="h-full w-full" aria-hidden="true">
+        {groupIndex === 0 && (
+          <g stroke="#b4690e" strokeWidth="1.2">
+            <path d="M10,33 A22,20 0 0,1 54,33 Z" fill="#f5a618" />
+            <ellipse cx="32" cy="33" rx="22" ry="3.2" fill="#d98a0b" />
+            <ellipse cx="32" cy="15" rx="4.5" ry="2.2" fill="#9a5308" stroke="none" />
+          </g>
+        )}
+        {groupIndex === 1 && (
+          <g>
+            <rect x="6" y="12" width="23" height="5.5" rx="2" fill="#f4c41c" stroke="#c7950a" strokeWidth="0.9" />
+            <rect x="29" y="13" width="5" height="3.5" rx="0.8" fill="#1e252a" />
+            <rect x="36" y="12" width="22" height="5.5" rx="2" fill="#f4c41c" stroke="#c7950a" strokeWidth="0.9" />
+            <rect x="34" y="12" width="2.6" height="5.5" fill="#1e252a" />
+            <rect x="10" y="25" width="44" height="5.5" rx="2" fill="#f4c41c" stroke="#c7950a" strokeWidth="0.9" />
+            <rect x="31" y="24.5" width="2.5" height="6.5" fill="#1e252a" />
+          </g>
+        )}
+        {groupIndex === 2 && (
+          <g>
+            <rect x="5" y="18" width="54" height="6.5" rx="2.5" fill="#f4c41c" stroke="#c7950a" strokeWidth="1" />
+            <rect x="4" y="18" width="3.5" height="6.5" rx="1" fill="#1e252a" />
+            <rect x="56.5" y="18" width="3.5" height="6.5" rx="1" fill="#1e252a" />
+          </g>
+        )}
+        {groupIndex === 3 && (
+          <g fill="#1e252a" stroke="#0f172a" strokeWidth="0.9">
+            {/* Cross clip */}
+            <path d="M12,10 H16 V19 H26 V10 H30 V24 H12 Z" />
+            <rect x="14" y="24" width="14" height="8" rx="1.5" />
+            {/* Pinched hoop clip */}
+            <path d="M38,10 H43 L45,19 L47,10 H52 V23 H38 Z" />
+            <path d="M39,24 H51 V34 H48 V28 H42 V34 H39 Z" />
+          </g>
+        )}
+        {groupIndex === 4 && (
+          <g>
+            <circle cx="32" cy="21" r="14.5" fill="none" stroke="#e03a2e" strokeWidth="3.8" />
+            <rect x="29" y="33.5" width="6" height="3.5" rx="0.8" fill="#1e252a" />
           </g>
         )}
       </svg>

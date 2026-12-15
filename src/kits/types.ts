@@ -60,6 +60,19 @@ export interface TargetSearchInteractiveState {
   rightSymbol: string;
 }
 
+export type HoopOrientation = 'vertical' | 'horizontal';
+
+export interface ComplexInspectionInteractiveState {
+  /** Target hoop tilt angle in degrees: 0 = 垂直 (vertical), 90 = 水平 (horizontal) */
+  hoopAngleDeg: number;
+  /** Smoothly damped current display angle in degrees */
+  hoopAngleBlendDeg: number;
+  /** Vertical gap between hoop highest point (when vertical) and crossbar bottom in mm (default 500mm) */
+  clearanceMm: number;
+  /** Show 3D dimension guide lines (Ø700mm, 500mm gap, 1500mm pole, 800mm/1000mm crossbar) */
+  showDimensions: boolean;
+}
+
 export interface PoseUpdateContext {
   stepIndex: number;
   progress: number;
@@ -69,6 +82,8 @@ export interface PoseUpdateContext {
   motionPosition: number;
   /** Interactive slide/orientation/symbol controls for 目标搜索任务道具 */
   targetSearchState?: TargetSearchInteractiveState;
+  /** Interactive hoop angle/clearance/dimension controls for 复杂巡检任务道具 */
+  complexInspectionState?: ComplexInspectionInteractiveState;
 }
 
 export interface BuiltKitScene {
@@ -117,6 +132,8 @@ export interface PropKitDefinition {
   supportsWiringDiagram?: boolean;
   supportsMotionDemo?: boolean;
   supportsTargetSearchDemo?: boolean;
+  supportsComplexInspectionDemo?: boolean;
+  supportsShippingPartsModal?: boolean;
   motionDemoLabel?: string;
   strokeRangeMm?: number;
   buildScene: (maxAnisotropy: number) => BuiltKitScene;
