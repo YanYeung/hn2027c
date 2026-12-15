@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>直线滑台接线指南（Arduino + CNC Shield V3）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              orange: '#FF6600',
+              orangeHover: '#E65C00',
+              blue: '#0284C7',
+              green: '#10B981',
+              red: '#EF4444',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* 3D 画布容器 */
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+    /* SVG 交互热区 */
+    .svg-hotspot {
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .svg-hotspot:hover {
+      filter: brightness(1.06);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-100 selection:text-orange-700">
+
+  <!-- 顶部固定导航栏 -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- 左侧品牌图标与标题 -->
+        <a href="#parts" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-lg bg-[#FF6600] text-white flex items-center justify-center shadow-sm group-hover:bg-[#E65C00] transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">直线滑台接线指南</h1>
+            <p class="text-[11px] font-medium text-slate-500 hidden sm:block">Arduino UNO + CNC Shield V3 快速接线手册</p>
+          </div>
+        </a>
+
+        <!-- 右侧 3 个平滑滚动锚点导航 -->
+        <nav class="hidden md:flex items-center gap-1.5">
+          <a href="#parts" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#FF6600] hover:bg-orange-50 transition-colors">1. 套件清点</a>
+          <a href="#wiring-3d" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#FF6600] hover:bg-orange-50 transition-colors">2. 3D 接线向导</a>
+          <a href="#wiring-detail" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#FF6600] hover:bg-orange-50 transition-colors">3. 接口特写与自检</a>
+        </nav>
+
+        <!-- 移动端快捷锚点 -->
+        <div class="flex md:hidden items-center gap-1.5">
+          <a href="#parts" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-slate-100 text-slate-700">清点</a>
+          <a href="#wiring-3d" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-orange-50 text-[#FF6600]">3D接线</a>
+          <a href="#wiring-detail" class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-slate-100 text-slate-700">特写自检</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- 模块一：套件清点 (#parts) -->
+    <!-- ===================================================================== -->
+    <section id="parts" class="scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#FF6600] text-xs font-semibold mb-2">
+            <span>STEP 01</span>
+            <span>•</span>
+            <span>开箱清点</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">套件清点</h2>
+          <p class="text-sm text-slate-500 mt-1">直线滑台机械结构已于出厂前整体装配完成，接线前请先核对以下 4 项组件。</p>
+        </div>
+
+        <!-- 实时清点进度条 -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm min-w-[260px]">
+          <div class="flex items-center justify-between text-xs font-semibold mb-2">
+            <span class="text-slate-600">开箱清点进度</span>
+            <span id="parts-progress-text" class="text-[#FF6600] font-mono">已清点 0 / 4 项</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="parts-progress-bar" class="h-full bg-[#FF6600] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5">
+            <span id="parts-status-msg" class="text-[11px] text-slate-400">点击下方卡片勾选确认</span>
+            <button id="btn-toggle-all-parts" class="text-[11px] font-semibold text-[#0284C7] hover:underline">全部勾选</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 张硬件清点卡片 -->
+      <div id="parts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模块二：3D 交互式接线向导 (#wiring-3d) -->
+    <!-- ===================================================================== -->
+    <section id="wiring-3d" class="scroll-mt-24">
+      <div class="mb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0284C7] text-xs font-semibold mb-2">
+          <span>STEP 02</span>
+          <span>•</span>
+          <span>3D 交互式接线演示</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">3D 交互式接线向导</h2>
+        <p class="text-sm text-slate-500 mt-1">点击右侧接线步骤，3D 视角将自动特写对应接口并演示插头插入动画；支持鼠标拖拽旋转与滚轮缩放。</p>
+      </div>
+
+      <!-- 左右布局：左侧 65% (8列)，右侧 35% (4列) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 左侧 3D 交互画布 -->
+        <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <div id="canvas-container" class="relative w-full h-[440px] sm:h-[520px] bg-[#F1F5F9]">
+            <!-- 顶部浮动工具条 -->
+            <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="pointer-events-auto inline-flex items-center gap-2 bg-white/90 backdrop-blur-md border border-slate-200/90 px-3 py-1.5 rounded-xl shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span class="text-xs font-semibold text-slate-700">3D 接线工作台</span>
+                <span id="step-badge-3d" class="text-[11px] font-mono px-2 py-0.5 rounded bg-orange-100 text-[#FF6600] font-bold">步骤 1 / 4</span>
+              </div>
+
+              <!-- 视角快捷按钮 -->
+              <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-white/90 backdrop-blur-md border border-slate-200/90 p-1.5 rounded-xl shadow-sm">
+                <button onclick="setCameraView('overview')" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-orange-50 hover:text-[#FF6600] transition-colors">全景视角</button>
+                <button onclick="setCameraView('motor')" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-orange-50 hover:text-[#FF6600] transition-colors">电机接口特写</button>
+                <button onclick="setCameraView('endstop')" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-orange-50 hover:text-[#FF6600] transition-colors">限位接口特写</button>
+                <button onclick="setCameraView('reset')" class="px-2.5 py-1 text-xs font-medium rounded-lg text-[#0284C7] hover:bg-sky-50 transition-colors">重置视角</button>
+              </div>
+            </div>
+
+            <!-- 加载遮罩 -->
+            <div id="three-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-[#F1F5F9] z-20 transition-opacity duration-500">
+              <div class="w-10 h-10 border-4 border-slate-200 border-t-[#FF6600] rounded-full animate-spin mb-3"></div>
+              <p class="text-sm font-medium text-slate-600">正在加载 3D 滑台与主控盒模型...</p>
+            </div>
+
+            <!-- 左下角操作提示 -->
+            <div class="absolute bottom-3 left-3 z-10 pointer-events-none bg-white/85 backdrop-blur-sm border border-slate-200/80 px-3 py-1.5 rounded-lg text-[11px] text-slate-500 shadow-xs">
+              鼠标左键旋转 · 滚轮缩放 · 右键平移
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧 4 步接线步骤面板 -->
+        <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+            <h3 class="text-base font-bold text-slate-900">分步接线向导</h3>
+            <p class="text-xs text-slate-500 mt-0.5">请严格按以下 4 步顺序完成连接线插接</p>
+          </div>
+
+          <!-- 步骤列表 -->
+          <div id="steps-list" class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+            <!-- JS 动态渲染 4 步 -->
+          </div>
+
+          <!-- 底部上下步按钮 -->
+          <div class="p-4 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+            <button id="btn-prev-step" onclick="changeStep(-1)" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              ← 上一步
+            </button>
+            <button id="btn-next-step" onclick="changeStep(1)" class="flex-1 py-2.5 px-3 rounded-xl bg-[#FF6600] text-white text-xs font-semibold hover:bg-[#E65C00] disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs">
+              下一步 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 模块三：核心接口高清 SVG 图解与通电前自检 (#wiring-detail) -->
+    <!-- ===================================================================== -->
+    <section id="wiring-detail" class="scroll-mt-24 pb-12">
+      <div class="mb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#FF6600] text-xs font-semibold mb-2">
+          <span>STEP 03</span>
+          <span>•</span>
+          <span>防呆接口特写与自检</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">核心接口高清图解与通电前自检</h2>
+        <p class="text-sm text-slate-500 mt-1">点击上方特写标签可无损放大查看步进电机与 X- 限位开关的精准线序，并在通电前完成右侧自检。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 左栏：CNC Shield V3 高清俯视矢量接线图 (7列) -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <!-- 3 个视角切换标签 -->
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">CNC Shield V3 俯视高清接线图</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="wire-btn-full" onclick="setWiringView('full')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#FF6600] text-white transition-colors">主控板全景</button>
+              <button id="wire-btn-motor" onclick="setWiringView('motor')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#FF6600] hover:text-[#FF6600] transition-colors">特写：步进电机（红线朝上）</button>
+              <button id="wire-btn-endstop" onclick="setWiringView('endstop')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#FF6600] hover:text-[#FF6600] transition-colors">特写：X- 限位（红接白座）</button>
+            </div>
+          </div>
+
+          <!-- 交互式 SVG 画布 -->
+          <div class="p-4 bg-[#F8FAFC] flex items-center justify-center flex-1">
+            <svg id="cnc-wiring-svg" viewBox="0 0 680 440" class="w-full h-auto max-h-[430px] rounded-xl border border-slate-200 bg-white shadow-inner">
+              <defs>
+                <linearGradient id="heatsinkGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E2E8F0"/>
+                  <stop offset="50%" stop-color="#CBD5E1"/>
+                  <stop offset="100%" stop-color="#94A3B8"/>
+                </linearGradient>
+                <filter id="softShadow" x="-5%" y="-5%" width="110%" height="110%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.1"/>
+                </filter>
+              </defs>
+
+              <!-- 白色 3D 打印主控盒外壳 -->
+              <rect x="36" y="24" width="528" height="392" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="4" filter="url(#softShadow)"/>
+              <rect x="48" y="36" width="504" height="368" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+              <!-- 红色 CNC Shield V3 PCB 主板 -->
+              <rect x="64" y="50" width="472" height="340" rx="8" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2"/>
+
+              <!-- PCB 上下排针焊盘 -->
+              <g fill="#E2E8F0" stroke="#991B1B" stroke-width="1">
+                <circle cx="110" cy="64" r="3.5"/><circle cx="128" cy="64" r="3.5"/><circle cx="146" cy="64" r="3.5"/><circle cx="164" cy="64" r="3.5"/>
+                <circle cx="182" cy="64" r="3.5"/><circle cx="200" cy="64" r="3.5"/><circle cx="218" cy="64" r="3.5"/><circle cx="236" cy="64" r="3.5"/>
+                <circle cx="254" cy="64" r="3.5"/><circle cx="272" cy="64" r="3.5"/><circle cx="290" cy="64" r="3.5"/><circle cx="308" cy="64" r="3.5"/>
+                <circle cx="326" cy="64" r="3.5"/><circle cx="344" cy="64" r="3.5"/><circle cx="362" cy="64" r="3.5"/><circle cx="380" cy="64" r="3.5"/>
+                <circle cx="398" cy="64" r="3.5"/><circle cx="416" cy="64" r="3.5"/><circle cx="434" cy="64" r="3.5"/><circle cx="452" cy="64" r="3.5"/>
+                <circle cx="146" cy="376" r="3.5"/><circle cx="164" cy="376" r="3.5"/><circle cx="182" cy="376" r="3.5"/><circle cx="200" cy="376" r="3.5"/>
+                <circle cx="218" cy="376" r="3.5"/><circle cx="236" cy="376" r="3.5"/><circle cx="254" cy="376" r="3.5"/><circle cx="272" cy="376" r="3.5"/>
+                <circle cx="326" cy="376" r="3.5"/><circle cx="344" cy="376" r="3.5"/><circle cx="362" cy="376" r="3.5"/><circle cx="380" cy="376" r="3.5"/>
+                <circle cx="398" cy="376" r="3.5"/><circle cx="416" cy="376" r="3.5"/><circle cx="434" cy="376" r="3.5"/><circle cx="452" cy="376" r="3.5"/>
+              </g>
+
+              <!-- 左上角复位按钮 RST -->
+              <rect x="80" y="66" width="22" height="22" rx="3" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+              <circle cx="91" cy="77" r="5.5" fill="#0F172A"/>
+              <text x="106" y="81" fill="#FCA5A5" font-size="9" font-family="JetBrains Mono" font-weight="600">RST</text>
+
+              <!-- 左下角蓝色 12-36V 电源接线端子 -->
+              <rect x="74" y="295" width="44" height="58" rx="4" fill="#0284C7" stroke="#0369A1" stroke-width="2"/>
+              <circle cx="96" cy="312" r="7" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+              <line x1="91" y1="312" x2="101" y2="312" stroke="#334155" stroke-width="2"/>
+              <circle cx="96" cy="336" r="7" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+              <line x1="91" y1="336" x2="101" y2="336" stroke="#334155" stroke-width="2"/>
+              <text x="74" y="368" fill="#FFFFFF" font-size="9" font-family="JetBrains Mono" font-weight="700">12-36V</text>
+              <text x="122" y="316" fill="#FEF08A" font-size="11" font-weight="bold">+</text>
+              <text x="122" y="340" fill="#FFFFFF" font-size="11" font-weight="bold">-</text>
+
+              <!-- 绿色电解电容 (Y, Z, A 槽位附近) -->
+              <rect x="315" y="94" width="12" height="104" fill="#EAB308" stroke="#A16207" stroke-width="1"/>
+              <rect x="382" y="94" width="12" height="104" fill="#EAB308" stroke="#A16207" stroke-width="1"/>
+              <circle cx="355" cy="146" r="19" fill="#15803D" stroke="#052E16" stroke-width="2"/>
+              <text x="355" y="150" text-anchor="middle" fill="#DCFCE7" font-size="10" font-weight="700">Y</text>
+
+              <rect x="148" y="242" width="12" height="104" fill="#EAB308" stroke="#A16207" stroke-width="1"/>
+              <rect x="215" y="242" width="12" height="104" fill="#EAB308" stroke="#A16207" stroke-width="1"/>
+              <circle cx="188" cy="294" r="19" fill="#15803D" stroke="#052E16" stroke-width="2"/>
+              <text x="188" y="298" text-anchor="middle" fill="#DCFCE7" font-size="10" font-weight="700">Z</text>
+
+              <rect x="315" y="242" width="12" height="104" fill="#DC2626" stroke="#7F1D1D" stroke-width="1"/>
+              <rect x="382" y="242" width="12" height="104" fill="#DC2626" stroke="#7F1D1D" stroke-width="1"/>
+              <circle cx="355" cy="294" r="19" fill="#15803D" stroke="#052E16" stroke-width="2"/>
+              <text x="355" y="298" text-anchor="middle" fill="#DCFCE7" font-size="10" font-weight="700">A</text>
+
+              <!-- ================= 热区 1：X 轴 A4988 驱动 + 步进电机 4Pin ================= -->
+              <g class="svg-hotspot" onclick="setWiringView('motor')">
+                <rect x="136" y="84" width="166" height="130" rx="8" fill="rgba(255,102,0,0.14)" stroke="#FF6600" stroke-width="2" stroke-dasharray="5 3"/>
+
+                <!-- A4988 红色模块底板 -->
+                <rect x="146" y="94" width="92" height="108" rx="4" fill="#DC2626" stroke="#FCA5A5" stroke-width="1.5"/>
+                <text x="152" y="108" fill="#FFFFFF" font-size="9" font-family="JetBrains Mono" font-weight="700">EN</text>
+                <text x="152" y="183" fill="#FFFFFF" font-size="8" font-family="JetBrains Mono" font-weight="700">STEP</text>
+                <text x="152" y="195" fill="#FFFFFF" font-size="8" font-family="JetBrains Mono" font-weight="700">DIR</text>
+                <text x="214" y="195" fill="#FFFFFF" font-size="8" font-family="JetBrains Mono">GND</text>
+                <text x="146" y="220" fill="#FEF08A" font-size="10" font-family="JetBrains Mono" font-weight="700">X 轴 (A4988)</text>
+
+                <!-- 银色散热片 -->
+                <rect x="164" y="118" width="54" height="52" rx="3" fill="url(#heatsinkGrad)" stroke="#64748B" stroke-width="1.5"/>
+                <line x1="164" y1="128" x2="218" y2="128" stroke="#64748B" stroke-width="1.5"/>
+                <line x1="164" y1="138" x2="218" y2="138" stroke="#64748B" stroke-width="1.5"/>
+                <line x1="164" y1="148" x2="218" y2="148" stroke="#64748B" stroke-width="1.5"/>
+                <line x1="164" y1="158" x2="218" y2="158" stroke="#64748B" stroke-width="1.5"/>
+
+                <!-- 电位器 -->
+                <circle cx="193" cy="186" r="7.5" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+                <line x1="189" y1="186" x2="197" y2="186" stroke="#334155" stroke-width="2"/>
+                <line x1="193" y1="182" x2="193" y2="190" stroke="#334155" stroke-width="2"/>
+
+                <!-- 4Pin 白色步进电机插头 -->
+                <rect x="250" y="106" width="34" height="84" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+                <rect x="258" y="114" width="18" height="12" rx="2" fill="#E2E8F0"/>
+                <rect x="258" y="132" width="18" height="12" rx="2" fill="#E2E8F0"/>
+                <rect x="258" y="150" width="18" height="12" rx="2" fill="#E2E8F0"/>
+                <rect x="258" y="168" width="18" height="12" rx="2" fill="#E2E8F0"/>
+
+                <!-- 4根彩色步进电机线：红(上) -> 蓝 -> 绿 -> 黑(下) -->
+                <path d="M 272 120 C 315 120, 345 55, 435 38" fill="none" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 272 138 C 320 138, 353 68, 440 50" fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 272 156 C 325 156, 361 81, 445 62" fill="none" stroke="#16A34A" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 272 174 C 330 174, 369 94, 450 74" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+
+                <!-- 标注引线：红线朝上 -->
+                <rect x="292" y="88" width="84" height="22" rx="4" fill="#FF6600"/>
+                <text x="334" y="102" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">红线朝最上方!</text>
+              </g>
+
+              <!-- ================= 热区 2：END STOPS 限位开关区域 (X-) ================= -->
+              <g class="svg-hotspot" onclick="setWiringView('endstop')">
+                <rect x="414" y="100" width="114" height="245" rx="8" fill="rgba(2,132,199,0.14)" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 3"/>
+
+                <!-- END STOPS 竖排丝印 -->
+                <text x="432" y="210" fill="#FFFFFF" font-size="11" font-family="JetBrains Mono" font-weight="700" transform="rotate(-90 432 210)">END STOPS</text>
+
+                <!-- 丝印标注 Z+, Z-, Y+, Y-, X+, X- -->
+                <g fill="#FFFFFF" font-size="11" font-family="JetBrains Mono" font-weight="700" text-anchor="end">
+                  <text x="466" y="124">Z+</text>
+                  <text x="466" y="148">Z-</text>
+                  <text x="466" y="172">Y+</text>
+                  <text x="466" y="196">Y-</text>
+                  <text x="466" y="220">X+</text>
+                  <text x="466" y="246" fill="#FEF08A" font-size="13">X-</text>
+                  <text x="466" y="280" font-size="9" fill="#FCA5A5">SpnEn</text>
+                  <text x="466" y="302" font-size="9" fill="#FCA5A5">SpnDir</text>
+                  <text x="466" y="324" font-size="9" fill="#FCA5A5">CoolEn</text>
+                </g>
+
+                <!-- 左侧白色插座列 (信号端) -->
+                <rect x="474" y="110" width="16" height="224" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+                <!-- 右侧黑色插座列 (GND端) -->
+                <rect x="492" y="110" width="16" height="224" rx="2" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"/>
+
+                <!-- 排针针脚点 -->
+                <g fill="#94A3B8">
+                  <circle cx="482" cy="120" r="2.5"/><circle cx="500" cy="120" r="2.5"/>
+                  <circle cx="482" cy="144" r="2.5"/><circle cx="500" cy="144" r="2.5"/>
+                  <circle cx="482" cy="168" r="2.5"/><circle cx="500" cy="168" r="2.5"/>
+                  <circle cx="482" cy="192" r="2.5"/><circle cx="500" cy="192" r="2.5"/>
+                  <circle cx="482" cy="216" r="2.5"/><circle cx="500" cy="216" r="2.5"/>
+                  <circle cx="482" cy="276" r="2.5"/><circle cx="500" cy="276" r="2.5"/>
+                  <circle cx="482" cy="298" r="2.5"/><circle cx="500" cy="298" r="2.5"/>
+                  <circle cx="482" cy="320" r="2.5"/><circle cx="500" cy="320" r="2.5"/>
+                </g>
+
+                <!-- X- 位置插上的 2Pin 白色插头 -->
+                <rect x="470" y="230" width="44" height="24" rx="3" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+                <!-- 红色线接左侧白色插座 -->
+                <path d="M 482 248 C 482 320, 488 370, 505 425" fill="none" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- 黑色线接右侧黑色插座 -->
+                <path d="M 500 248 C 500 320, 508 370, 525 425" fill="none" stroke="#0F172A" stroke-width="5.5" stroke-linecap="round"/>
+
+                <!-- 醒目标注引线 -->
+                <rect x="524" y="224" width="142" height="46" rx="6" fill="#0F172A"/>
+                <text x="534" y="243" fill="#FEF08A" font-size="10.5" font-weight="700">X- 限位开关接口</text>
+                <text x="534" y="260" fill="#FFFFFF" font-size="9.5">红线→白座 · 黑线→黑座</text>
+                <line x1="514" y1="242" x2="524" y2="242" stroke="#0F172A" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 当前视图文字说明栏 -->
+          <div id="wiring-detail-box" class="px-5 py-4 border-t border-slate-200 bg-white">
+            <!-- JS 动态更新 -->
+          </div>
+        </div>
+
+        <!-- 右栏：通电前安全自检清单 (5列) -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-slate-900">通电前安全自检清单</h3>
+              <span id="checklist-count" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 4</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-5 leading-relaxed">为避免方向反转或接口误插，请在接入 12V 电源前逐条核对以下 4 项检查并勾选确认：</p>
+
+            <div id="wiring-checklist" class="space-y-3">
+              <!-- JS 动态渲染 4 条核查项 -->
+            </div>
+          </div>
+
+          <!-- 底部通过状态栏 -->
+          <div id="safety-badge" class="mt-6 p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3.5 transition-all duration-300">
+            <div id="safety-icon" class="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 id="safety-title" class="text-sm font-bold text-slate-700">尚未完成全部自检</h4>
+              <p id="safety-desc" class="text-xs text-slate-500 mt-0.5">请勾选上方所有 4 项安全核查后再接通电源。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    直线滑台接线指南 · Arduino UNO + CNC Shield V3 交互式硬件教学手册
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JavaScript 交互与 Three.js 3D 逻辑 -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. 模块一：套件清点 (4 项)
+    ===================================================================== */
+    const PARTS_DATA = [
+      {
+        id: 'stage',
+        name: '一体成型直线滑台总成',
+        qty: '× 1',
+        desc: '出厂已完成整体装配，包含黑色铝型材导轨、滑块板、42 步进电机及前端已固定的微动限位开关（自带 4P 电机线与 2P 限位开关线）。',
+        icon: `<svg viewBox="0 0 64 64" class="w-12 h-12"><rect x="6" y="28" width="42" height="10" rx="2" fill="#1E293B"/><rect x="20" y="20" width="18" height="26" rx="3" fill="#0F172A" stroke="#FF6600" stroke-width="2"/><rect x="46" y="22" width="12" height="22" rx="2" fill="#0F172A"/><path d="M52 44 V54 H60" fill="none" stroke="#EF4444" stroke-width="2"/><path d="M49 44 V56 H60" fill="none" stroke="#2563EB" stroke-width="2"/><circle cx="10" cy="33" r="3.5" fill="#CBD5E1"/></svg>`
+      },
+      {
+        id: 'controller',
+        name: '主控盒总成',
+        qty: '× 1',
+        desc: '白色 3D 打印外壳，内置 Arduino UNO 与红色 CNC Shield V3 扩展板，X 轴位置已预装带散热片的 A4988 驱动模块及 12V 供电端子线。',
+        icon: `<svg viewBox="0 0 64 64" class="w-12 h-12"><rect x="8" y="12" width="48" height="40" rx="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/><rect x="13" y="17" width="38" height="30" rx="2" fill="#B91C1C"/><rect x="17" y="21" width="12" height="14" rx="1" fill="#CBD5E1"/><rect x="43" y="20" width="4" height="22" fill="#FFFFFF"/><rect x="16" y="38" width="8" height="7" fill="#0284C7"/></svg>`
+      },
+      {
+        id: 'power',
+        name: '12V 直流电源适配器',
+        qty: '× 1',
+        desc: 'DC 圆口电源线，用于为主控板与步进电机提供 12V 动力供电（务必在全部接线检查无误后再通电）。',
+        icon: `<svg viewBox="0 0 64 64" class="w-12 h-12"><rect x="10" y="20" width="28" height="24" rx="4" fill="#1E293B"/><path d="M38 32 H48" stroke="#334155" stroke-width="4"/><rect x="48" y="28" width="10" height="8" rx="1.5" fill="#94A3B8"/><text x="24" y="36" text-anchor="middle" fill="#10B981" font-size="10" font-weight="bold">12V</text></svg>`
+      },
+      {
+        id: 'usb',
+        name: 'USB 数据线',
+        qty: '× 1',
+        desc: '用于连接主控盒内 Arduino 与电脑进行通信、参数调试或发送控制指令。',
+        icon: `<svg viewBox="0 0 64 64" class="w-12 h-12"><rect x="10" y="24" width="14" height="16" rx="2" fill="#334155"/><rect x="24" y="27" width="8" height="10" fill="#CBD5E1"/><path d="M32 32 C42 32, 42 22, 52 22" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/><rect x="48" y="16" width="10" height="12" rx="2" fill="#334155"/></svg>`
+      }
+    ];
+
+    const checkedParts = new Set();
+
+    function renderParts() {
+      const grid = document.getElementById('parts-grid');
+      grid.innerHTML = PARTS_DATA.map(part => {
+        const isChecked = checkedParts.has(part.id);
+        return `
+          <div onclick="togglePart('${part.id}')" class="cursor-pointer group bg-white rounded-2xl p-5 border transition-all duration-200 flex items-start gap-4 select-none ${isChecked ? 'border-[#10B981] bg-emerald-50/30 shadow-sm' : 'border-slate-200 hover:border-[#FF6600]/60 hover:shadow-sm'}">
+            <div class="w-16 h-16 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              ${part.icon}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${part.name}</h3>
+                <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 shrink-0">${part.qty}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${part.desc}</p>
+              <div class="mt-3 flex items-center gap-2">
+                <span class="w-4 h-4 rounded flex items-center justify-center border transition-colors ${isChecked ? 'bg-[#10B981] border-[#10B981] text-white' : 'border-slate-300 bg-white'}">
+                  ${isChecked ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                </span>
+                <span class="text-xs font-medium ${isChecked ? 'text-[#10B981]' : 'text-slate-400'}">${isChecked ? '已清点确认' : '点击勾选清点'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const count = checkedParts.size;
+      const total = PARTS_DATA.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('parts-progress-text').textContent = `已清点 ${count} / ${total} 项`;
+      document.getElementById('parts-progress-bar').style.width = `${pct}%`;
+      document.getElementById('parts-progress-bar').className = `h-full rounded-full transition-all duration-300 ${count === total ? 'bg-[#10B981]' : 'bg-[#FF6600]'}`;
+      document.getElementById('parts-status-msg').textContent = count === total ? '所有套件已清点完毕，可开始接线！' : '点击下方卡片勾选确认';
+      document.getElementById('btn-toggle-all-parts').textContent = count === total ? '重置清点' : '全部勾选';
+    }
+
+    function togglePart(id) {
+      if (checkedParts.has(id)) checkedParts.delete(id);
+      else checkedParts.add(id);
+      renderParts();
+    }
+
+    document.getElementById('btn-toggle-all-parts').addEventListener('click', () => {
+      if (checkedParts.size === PARTS_DATA.length) checkedParts.clear();
+      else PARTS_DATA.forEach(p => checkedParts.add(p.id));
+      renderParts();
+    });
+
+    renderParts();
+
+    /* =====================================================================
+       2. 模块二：3D 交互式接线向导 (4 步)
+    ===================================================================== */
+    const WIRING_STEPS = [
+      {
+        step: 1,
+        title: '摆放与断电确认',
+        desc: '将一体成型滑台与主控盒平稳放置在桌面上，确认 12V 直流电源与 USB 数据线均未接入。',
+        highlight: '严禁带电插拔步进电机线或 A4988 驱动板，否则极易烧毁驱动芯片！',
+        isWarning: true,
+        camera: { pos: [0.4, 5.4, 8.8], target: [0, 0.5, 1.0] }
+      },
+      {
+        step: 2,
+        title: '连接步进电机线（X 轴 4Pin）',
+        desc: '找到主控盒左上角 A4988 驱动模块右侧紧邻的 4 针接口，垂直插入白色 4Pin 插头。',
+        highlight: '务必确保红色线朝向最上方！四根线自上而下依次为：红 → 蓝 → 绿 → 黑。',
+        isWarning: true,
+        camera: { pos: [-1.45, 3.3, 4.0], target: [-1.55, 0.75, 2.5] }
+      },
+      {
+        step: 3,
+        title: '连接微动限位开关线（X- 2Pin）',
+        desc: '找到扩展板右侧标有 END STOPS 的双列排针区，定位到最下方的 X- 位置，垂直插入 2Pin 白色插头。',
+        highlight: '红色线必须对应内侧白色插座，黑色线对应外侧黑色插座（切勿插错至 X+ 或 Y 轴）。',
+        isWarning: true,
+        camera: { pos: [-0.35, 3.1, 4.1], target: [-0.6, 0.75, 2.85] }
+      },
+      {
+        step: 4,
+        title: '接入 12V 电源与完成检查',
+        desc: '理顺电机线与限位线，确认不会干涉滑块移动后，再接入 12V 直流电源与 USB 数据线。',
+        highlight: '通电后请观察主控板电源指示 LED 是否正常亮起，随后可前往下方核对自检清单。',
+        isWarning: false,
+        camera: { pos: [0.4, 5.4, 8.8], target: [0, 0.5, 1.0] }
+      }
+    ];
+
+    let currentStep = 1;
+
+    function renderSteps() {
+      const list = document.getElementById('steps-list');
+      list.innerHTML = WIRING_STEPS.map(s => {
+        const active = s.step === currentStep;
+        const done = s.step < currentStep;
+        return `
+          <div onclick="goToStep(${s.step})" class="cursor-pointer rounded-xl p-3.5 border transition-all duration-200 ${active ? 'bg-orange-50/70 border-[#FF6600] shadow-xs' : 'bg-white border-slate-200 hover:border-slate-300'}">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${active ? 'bg-[#FF6600] text-white' : done ? 'bg-[#10B981] text-white' : 'bg-slate-100 text-slate-600'}">
+                ${done ? '✓' : s.step}
+              </span>
+              <h4 class="text-xs sm:text-sm font-bold ${active ? 'text-slate-900' : 'text-slate-700'}">${s.title}</h4>
+            </div>
+            ${active ? `
+              <p class="text-xs text-slate-600 mt-2 pl-8 leading-relaxed">${s.desc}</p>
+              <div class="mt-2.5 ml-8 px-3 py-2 rounded-lg text-[11px] leading-relaxed ${s.isWarning ? 'bg-[#FF6600]/10 border border-[#FF6600]/40 text-orange-900 font-medium' : 'bg-sky-50 border border-sky-200 text-sky-900'}">
+                <span class="font-bold">${s.isWarning ? '重点注意：' : '完成提示：'}</span>${s.highlight}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('step-badge-3d').textContent = `步骤 ${currentStep} / 4`;
+      document.getElementById('btn-prev-step').disabled = currentStep === 1;
+      document.getElementById('btn-next-step').disabled = currentStep === 4;
+    }
+
+    function goToStep(step) {
+      currentStep = Math.max(1, Math.min(4, step));
+      renderSteps();
+      const cam = WIRING_STEPS[currentStep - 1].camera;
+      animateCameraTo(cam.pos, cam.target);
+    }
+
+    function changeStep(delta) {
+      goToStep(currentStep + delta);
+    }
+
+    renderSteps();
+
+    /* =====================================================================
+       Three.js 3D 场景与动态插拔动画
+    ===================================================================== */
+    let scene, camera, renderer, controls;
+    let motorPlugGroup, motorWiresGroup, limitPlugGroup, limitWiresGroup, powerPlugGroup;
+    let highlightRingMotor, highlightRingLimit, powerLedMesh;
+    let targetCamPos = null, targetCamLook = null;
+
+    // 插头动画进度 (0 = 拔出/待插状态, 1 = 完全插入)
+    let animMotorPlug = 0;
+    let animLimitPlug = 0;
+    let animPowerPlug = 0;
+
+    function initThreeJS() {
+      const container = document.getElementById('canvas-container');
+      if (typeof THREE === 'undefined') {
+        document.getElementById('three-loading').innerHTML = '<p class="text-sm text-red-500">3D 引擎加载失败，请检查网络连接。</p>';
+        return;
+      }
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xF1F5F9);
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.set(0.4, 5.4, 8.8);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI / 2 - 0.04;
+      controls.minDistance = 2.0;
+      controls.maxDistance = 16;
+      controls.target.set(0, 0.5, 1.0);
+
+      controls.addEventListener('start', () => {
+        targetCamPos = null;
+        targetCamLook = null;
+      });
+
+      // 明亮实验室光照系统
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.9);
+      hemiLight.position.set(0, 15, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+      dirLight.position.set(6, 12, 8);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      // 工作台网格
+      const gridHelper = new THREE.GridHelper(22, 22, 0xCBD5E1, 0xE2E8F0);
+      scene.add(gridHelper);
+
+      // 材质库
+      const matBlackMetal = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.45, metalness: 0.6 });
+      const matDarkAnodized = new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.35, metalness: 0.7 });
+      const matSilver = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.25, metalness: 0.85 });
+      const matWhitePlastic = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.45, metalness: 0.05 });
+      const matRedPCB = new THREE.MeshStandardMaterial({ color: 0xB91C1C, roughness: 0.4, metalness: 0.2 });
+      const matBlueTerm = new THREE.MeshStandardMaterial({ color: 0x0284C7, roughness: 0.4 });
+      const matBelt = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+
+      // ================= 1. 一体成型直线滑台总成（完整整体） =================
+      const stageGroup = new THREE.Group();
+      scene.add(stageGroup);
+
+      // 2040 黑色铝型材主轨
+      const railMesh = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.5, 0.9), matBlackMetal);
+      railMesh.position.set(0, 0.45, -0.3);
+      railMesh.castShadow = true;
+      railMesh.receiveShadow = true;
+      stageGroup.add(railMesh);
+
+      // 左端惰轮座
+      const idlerMount = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.98), matDarkAnodized);
+      idlerMount.position.set(-3.8, 0.5, -0.3);
+      stageGroup.add(idlerMount);
+
+      // 同步带
+      const beltMesh = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.05, 0.16), matBelt);
+      beltMesh.position.set(0, 0.76, -0.3);
+      stageGroup.add(beltMesh);
+
+      // 中间滑块平台 + 4 滚轮
+      const carriagePlate = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.35), matDarkAnodized);
+      carriagePlate.position.set(-0.6, 0.84, -0.3);
+      carriagePlate.castShadow = true;
+      stageGroup.add(carriagePlate);
+
+      [[-0.45, 0.52], [0.45, 0.52], [-0.45, -0.52], [0.45, -0.52]].forEach(p => {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.15, 16), matBlackMetal);
+        w.position.set(-0.6 + p[0], 0.68, -0.3 + p[1]);
+        stageGroup.add(w);
+      });
+
+      // 右端 42 步进电机 (NEMA 17)
+      const motorPlate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 1.2), matDarkAnodized);
+      motorPlate.position.set(3.65, 0.72, -0.3);
+      stageGroup.add(motorPlate);
+
+      const motorBody = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), matDarkAnodized);
+      motorBody.position.set(4.22, 0.72, -0.3);
+      motorBody.castShadow = true;
+      stageGroup.add(motorBody);
+
+      const motorPulley = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 20), matSilver);
+      motorPulley.rotation.x = Math.PI / 2;
+      motorPulley.position.set(3.45, 0.72, -0.3);
+      stageGroup.add(motorPulley);
+
+      // 前端已出厂固定的白色限位开关支架 + 微动开关
+      const limitBracket = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.72, 0.2), matWhitePlastic);
+      limitBracket.position.set(3.0, 0.52, 0.25);
+      limitBracket.castShadow = true;
+      stageGroup.add(limitBracket);
+
+      const limitSwitchBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.16), matDarkAnodized);
+      limitSwitchBody.position.set(2.96, 0.66, 0.4);
+      stageGroup.add(limitSwitchBody);
+
+      const limitLever = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.1), matSilver);
+      limitLever.position.set(2.78, 0.8, 0.4);
+      limitLever.rotation.z = -0.25;
+      stageGroup.add(limitLever);
+
+      // ================= 2. 主控盒总成 (白色外壳 + CNC Shield V3) =================
+      const controllerGroup = new THREE.Group();
+      controllerGroup.position.set(-1.5, 0.05, 2.75);
+      scene.add(controllerGroup);
+
+      // 白色 3D 打印外壳
+      const boxBase = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.58, 1.95), matWhitePlastic);
+      boxBase.position.y = 0.29;
+      boxBase.castShadow = true;
+      boxBase.receiveShadow = true;
+      controllerGroup.add(boxBase);
+
+      // 红色 CNC Shield V3 PCB
+      const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.08, 1.68), matRedPCB);
+      pcbMesh.position.y = 0.62;
+      controllerGroup.add(pcbMesh);
+
+      // 左上角 X 轴 A4988 驱动 + 银色散热片
+      const a4988Mesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.65), new THREE.MeshStandardMaterial({ color: 0xDC2626 }));
+      a4988Mesh.position.set(-0.58, 0.72, -0.35);
+      controllerGroup.add(a4988Mesh);
+
+      const heatsink = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.36), matSilver);
+      heatsink.position.set(-0.58, 0.88, -0.35);
+      controllerGroup.add(heatsink);
+
+      // A4988 右侧：X 轴 4Pin 插针底座
+      const motorPinHeader = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.5), matDarkAnodized);
+      motorPinHeader.position.set(-0.15, 0.71, -0.35);
+      controllerGroup.add(motorPinHeader);
+
+      // 右侧 END STOPS 双列排针区：内侧白色插座列 + 外侧黑色插座列
+      const whitePinRow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 1.12), matWhitePlastic);
+      whitePinRow.position.set(0.84, 0.74, 0.0);
+      controllerGroup.add(whitePinRow);
+
+      const blackPinRow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 1.12), matDarkAnodized);
+      blackPinRow.position.set(0.98, 0.74, 0.0);
+      controllerGroup.add(blackPinRow);
+
+      // 左下角蓝色 12V 接线端子
+      const blueTerm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.42), matBlueTerm);
+      blueTerm.position.set(-0.94, 0.76, 0.48);
+      controllerGroup.add(blueTerm);
+
+      // 电源指示 LED (步骤 4 点亮)
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, emissiveIntensity: 0 });
+      powerLedMesh = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), ledMat);
+      powerLedMesh.position.set(-0.98, 0.7, -0.62);
+      controllerGroup.add(powerLedMesh);
+
+      // 高亮提示环：步进电机 X 轴接口
+      highlightRingMotor = new THREE.Mesh(
+        new THREE.RingGeometry(0.28, 0.35, 32),
+        new THREE.MeshBasicMaterial({ color: 0xFF6600, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      highlightRingMotor.rotation.x = -Math.PI / 2;
+      highlightRingMotor.position.set(-1.65, 0.72, 2.4);
+      scene.add(highlightRingMotor);
+
+      // 高亮提示环：X- 限位开关接口
+      highlightRingLimit = new THREE.Mesh(
+        new THREE.RingGeometry(0.24, 0.31, 32),
+        new THREE.MeshBasicMaterial({ color: 0x0284C7, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      highlightRingLimit.rotation.x = -Math.PI / 2;
+      highlightRingLimit.position.set(-0.59, 0.72, 3.08);
+      scene.add(highlightRingLimit);
+
+      // ================= 3. 动态连接线与插头模型 =================
+      // (A) 步进电机 4Pin 插头 (红、蓝、绿、黑自上而下)
+      motorPlugGroup = new THREE.Group();
+      scene.add(motorPlugGroup);
+
+      const mPlugBody = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.54), matWhitePlastic);
+      motorPlugGroup.add(mPlugBody);
+
+      // 4 根彩色线头标记在插头上，确保从上到下 (-Z 到 +Z 对应俯视上到下) 为 红、蓝、绿、黑
+      const motorColors = [0xEF4444, 0x2563EB, 0x16A34A, 0x1E293B];
+      motorColors.forEach((col, i) => {
+        const dot = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.08, 0.08),
+          new THREE.MeshStandardMaterial({ color: col })
+        );
+        dot.position.set(0, 0.12, -0.18 + i * 0.12);
+        motorPlugGroup.add(dot);
+      });
+      motorPlugGroup.position.set(-1.65, 1.45, 2.4);
+
+      // 步进电机 4 根延伸线束 (插入后显示)
+      motorWiresGroup = new THREE.Group();
+      scene.add(motorWiresGroup);
+      motorColors.forEach((col, i) => {
+        const offsetZ = -0.18 + i * 0.12;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.65, 0.92, 2.4 + offsetZ),
+          new THREE.Vector3(-0.2, 1.4, 1.9 + offsetZ),
+          new THREE.Vector3(2.1, 1.15, 1.2 + offsetZ * 0.5),
+          new THREE.Vector3(4.0, 0.6, 0.1 + offsetZ * 0.3)
+        ]);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 24, 0.032, 8, false),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.55 })
+        );
+        motorWiresGroup.add(tube);
+      });
+
+      // (B) 微动开关 2Pin 插头 (X- 位置：红接左侧白座，黑接右侧黑座)
+      limitPlugGroup = new THREE.Group();
+      scene.add(limitPlugGroup);
+
+      const lPlugBody = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.18), matWhitePlastic);
+      limitPlugGroup.add(lPlugBody);
+
+      // 红色标记在左侧 (-X)，黑色标记在右侧 (+X)
+      const lRedDot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.14), new THREE.MeshStandardMaterial({ color: 0xEF4444 }));
+      lRedDot.position.set(-0.07, 0.11, 0);
+      limitPlugGroup.add(lRedDot);
+
+      const lBlkDot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.14), new THREE.MeshStandardMaterial({ color: 0x0F172A }));
+      lBlkDot.position.set(0.07, 0.11, 0);
+      limitPlugGroup.add(lBlkDot);
+
+      limitPlugGroup.position.set(-0.59, 1.45, 3.08);
+
+      // 微动开关 2 根延伸线束
+      limitWiresGroup = new THREE.Group();
+      scene.add(limitWiresGroup);
+      [
+        { color: 0xEF4444, startX: -0.66, offset: 0 },
+        { color: 0x0F172A, startX: -0.52, offset: 0.07 }
+      ].forEach(w => {
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(w.startX, 0.9, 3.08),
+          new THREE.Vector3(0.7 + w.offset, 0.85, 2.65),
+          new THREE.Vector3(2.3 + w.offset, 0.6, 1.5),
+          new THREE.Vector3(2.96, 0.55, 0.45)
+        ]);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 24, 0.028, 8, false),
+          new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.55 })
+        );
+        limitWiresGroup.add(tube);
+      });
+
+      // (C) 12V DC 电源插头与线缆
+      powerPlugGroup = new THREE.Group();
+      scene.add(powerPlugGroup);
+      const dcPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.45, 16), matDarkAnodized);
+      dcPlug.rotation.z = Math.PI / 2;
+      powerPlugGroup.add(dcPlug);
+      const dcTip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 16), matSilver);
+      dcTip.rotation.z = Math.PI / 2;
+      dcTip.position.x = 0.3;
+      powerPlugGroup.add(dcTip);
+      const dcCableCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.22, 0, 0),
+        new THREE.Vector3(-0.9, -0.2, 0.2),
+        new THREE.Vector3(-1.8, -0.45, 0.4)
+      ]);
+      const dcCable = new THREE.Mesh(new THREE.TubeGeometry(dcCableCurve, 14, 0.045, 8, false), matDarkAnodized);
+      powerPlugGroup.add(dcCable);
+      powerPlugGroup.position.set(-3.9, 0.65, 3.23);
+
+      // 隐藏加载层
+      document.getElementById('three-loading').style.opacity = '0';
+      setTimeout(() => document.getElementById('three-loading').style.display = 'none', 450);
+
+      // 窗口自适应
+      window.addEventListener('resize', () => {
+        if (!container || !camera || !renderer) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      animateThree();
+    }
+
+    function setCameraView(view) {
+      if (view === 'overview' || view === 'reset') {
+        animateCameraTo([0.4, 5.4, 8.8], [0, 0.5, 1.0]);
+      } else if (view === 'motor') {
+        animateCameraTo([-1.45, 3.3, 4.0], [-1.55, 0.75, 2.5]);
+      } else if (view === 'endstop') {
+        animateCameraTo([-0.35, 3.1, 4.1], [-0.6, 0.75, 2.85]);
+      }
+    }
+
+    function animateCameraTo(pos, look) {
+      targetCamPos = new THREE.Vector3(pos[0], pos[1], pos[2]);
+      targetCamLook = new THREE.Vector3(look[0], look[1], look[2]);
+    }
+
+    function animateThree() {
+      requestAnimationFrame(animateThree);
+      const t = performance.now() * 0.004;
+
+      // 相机平滑过渡
+      if (targetCamPos && targetCamLook && camera && controls) {
+        camera.position.lerp(targetCamPos, 0.08);
+        controls.target.lerp(targetCamLook, 0.08);
+        if (camera.position.distanceTo(targetCamPos) < 0.04) {
+          targetCamPos = null;
+          targetCamLook = null;
+        }
+      }
+
+      // 动态插头插入动画 (平滑 lerp)
+      const targetMotor = currentStep >= 2 ? 1 : 0;
+      const targetLimit = currentStep >= 3 ? 1 : 0;
+      const targetPower = currentStep >= 4 ? 1 : 0;
+
+      animMotorPlug += (targetMotor - animMotorPlug) * 0.09;
+      animLimitPlug += (targetLimit - animLimitPlug) * 0.09;
+      animPowerPlug += (targetPower - animPowerPlug) * 0.09;
+
+      if (motorPlugGroup) {
+        // 0 -> 悬停 y=1.55, 1 -> 插入 y=0.84
+        motorPlugGroup.position.y = 1.55 - animMotorPlug * 0.71;
+        motorWiresGroup.visible = animMotorPlug > 0.65;
+      }
+      if (limitPlugGroup) {
+        limitPlugGroup.position.y = 1.55 - animLimitPlug * 0.69;
+        limitWiresGroup.visible = animLimitPlug > 0.65;
+      }
+      if (powerPlugGroup) {
+        // 0 -> 拔出 x=-3.85, 1 -> 插入 x=-3.12
+        powerPlugGroup.position.x = -3.85 + animPowerPlug * 0.73;
+      }
+
+      // 高亮提示环脉冲动画
+      if (highlightRingMotor) {
+        highlightRingMotor.visible = currentStep === 2;
+        const s = 1 + Math.sin(t * 2) * 0.12;
+        highlightRingMotor.scale.set(s, s, 1);
+      }
+      if (highlightRingLimit) {
+        highlightRingLimit.visible = currentStep === 3;
+        const s = 1 + Math.sin(t * 2) * 0.12;
+        highlightRingLimit.scale.set(s, s, 1);
+      }
+
+      // 步骤 4 电源 LED 点亮
+      if (powerLedMesh) {
+        if (currentStep >= 4 && animPowerPlug > 0.7) {
+          powerLedMesh.material.color.setHex(0x10B981);
+          powerLedMesh.material.emissive.setHex(0x10B981);
+          powerLedMesh.material.emissiveIntensity = 1.2;
+        } else {
+          powerLedMesh.material.color.setHex(0x334155);
+          powerLedMesh.material.emissive.setHex(0x000000);
+          powerLedMesh.material.emissiveIntensity = 0;
+        }
+      }
+
+      if (controls) controls.update();
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', initThreeJS);
+
+    /* =====================================================================
+       3. 模块三：SVG 高清特写平滑缩放 & 通电前安全自检清单
+    ===================================================================== */
+    const WIRING_VIEWS = {
+      full: {
+        vb: [0, 0, 680, 440],
+        title: '主控板全景接线总览',
+        desc: '点击上方特写标签，或直接点击图中的橙色（步进电机）与蓝色（X- 限位）虚线框，即可无损放大查看精准线序。'
+      },
+      motor: {
+        vb: [118, 52, 345, 195],
+        title: '特写：步进电机 X 轴 4Pin 接口（务必红线朝上）',
+        desc: '插头位于左上角 A4988 驱动散热片右侧。四根线自上而下必须为：<strong class="text-red-600">1. 红（最上方）</strong> → <strong class="text-blue-600">2. 蓝</strong> → <strong class="text-green-600">3. 绿</strong> → <strong class="text-slate-900">4. 黑</strong>。'
+      },
+      endstop: {
+        vb: [392, 95, 285, 265],
+        title: '特写：X- 微动限位开关接口（红接白座，黑接黑座）',
+        desc: '在右侧 END STOPS 区域找到最底行的 <strong>X-</strong> 位置。插入 2Pin 白色插头时：<strong class="text-red-600">红色线必须对应内侧白色插座</strong>，<strong class="text-slate-900">黑色线对应外侧黑色插座</strong>。'
+      }
+    };
+
+    let currentVB = [0, 0, 680, 440];
+    let targetVB = [0, 0, 680, 440];
+    let vbAnimId = null;
+
+    function animateSVGViewBox() {
+      let done = true;
+      for (let i = 0; i < 4; i++) {
+        const diff = targetVB[i] - currentVB[i];
+        if (Math.abs(diff) > 0.4) {
+          currentVB[i] += diff * 0.14;
+          done = false;
+        } else {
+          currentVB[i] = targetVB[i];
+        }
+      }
+      const svg = document.getElementById('cnc-wiring-svg');
+      svg.setAttribute('viewBox', currentVB.map(v => v.toFixed(1)).join(' '));
+      if (!done) {
+        vbAnimId = requestAnimationFrame(animateSVGViewBox);
+      } else {
+        vbAnimId = null;
+      }
+    }
+
+    function setWiringView(mode) {
+      const data = WIRING_VIEWS[mode];
+      targetVB = [...data.vb];
+      if (!vbAnimId) animateSVGViewBox();
+
+      document.getElementById('wiring-detail-box').innerHTML = `
+        <h4 class="text-sm font-bold text-slate-900">${data.title}</h4>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${data.desc}</p>
+      `;
+
+      ['full', 'motor', 'endstop'].forEach(k => {
+        const btn = document.getElementById(`wire-btn-${k}`);
+        if (k === mode) {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#FF6600] text-white transition-colors';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#FF6600] hover:text-[#FF6600] transition-colors';
+        }
+      });
+    }
+
+    setWiringView('full');
+
+    // 通电前安全自检清单 (4 条)
+    const CHECKLIST_ITEMS = [
+      '步进电机 4Pin 插头已插在 X 轴接口，且红线朝向最上方（由上至下：红、蓝、绿、黑）。',
+      '微动开关 2Pin 插头已插在 X- 接口（非 X+、Y 或 Z），且红线对应白色插座、黑线对应黑色插座。',
+      '所有插头均已垂直插紧到底，无错位插偏或针脚外露。',
+      '连接线理线合理，不会在滑台滑块往复运动时被拉扯或卡住。'
+    ];
+    const checkedSafety = new Set();
+
+    function renderChecklist() {
+      const container = document.getElementById('wiring-checklist');
+      container.innerHTML = CHECKLIST_ITEMS.map((text, idx) => {
+        const ok = checkedSafety.has(idx);
+        return `
+          <div onclick="toggleSafety(${idx})" class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer select-none transition-colors ${ok ? 'bg-emerald-50/50 border-[#10B981]' : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'}">
+            <span class="mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${ok ? 'bg-[#10B981] border-[#10B981] text-white' : 'bg-white border-slate-300'}">
+              ${ok ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </span>
+            <span class="text-xs leading-relaxed ${ok ? 'text-slate-900 font-medium' : 'text-slate-600'}">${text}</span>
+          </div>
+        `;
+      }).join('');
+
+      const count = checkedSafety.size;
+      const total = CHECKLIST_ITEMS.length;
+      document.getElementById('checklist-count').textContent = `${count} / ${total}`;
+
+      const badge = document.getElementById('safety-badge');
+      const icon = document.getElementById('safety-icon');
+      const title = document.getElementById('safety-title');
+      const desc = document.getElementById('safety-desc');
+
+      if (count === total) {
+        badge.className = 'mt-6 p-4 rounded-xl border border-[#10B981] bg-emerald-50 flex items-center gap-3.5 transition-all duration-300';
+        icon.className = 'w-10 h-10 rounded-full bg-[#10B981] text-white flex items-center justify-center shrink-0';
+        icon.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        title.className = 'text-sm font-bold text-emerald-800';
+        title.textContent = '✓ 接线自检已全部通过，可以安全连接 12V 电源！';
+        desc.className = 'text-xs text-emerald-700 mt-0.5';
+        desc.textContent = '所有关键防呆线序均已核对无误。';
+      } else {
+        badge.className = 'mt-6 p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3.5 transition-all duration-300';
+        icon.className = 'w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0';
+        icon.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+        title.className = 'text-sm font-bold text-slate-700';
+        title.textContent = '尚未完成全部自检';
+        desc.className = 'text-xs text-slate-500 mt-0.5';
+        desc.textContent = `还差 ${total - count} 项未确认，请逐条核对后再通电。`;
+      }
+    }
+
+    function toggleSafety(idx) {
+      if (checkedSafety.has(idx)) checkedSafety.delete(idx);
+      else checkedSafety.add(idx);
+      renderChecklist();
+    }
+
+    renderChecklist();
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-paper: #f4f5f1;
+  --color-bench: #f9faf7;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f1f4ef;
+  --color-ink: #1c2825;
+  --color-ink-muted: #586661;
+  --color-line: #dce2da;
+  --color-line-strong: #c4d0c7;
+  --color-workshop: #006d5b;
+  --color-workshop-dark: #005446;
+  --color-workshop-pale: #e7f4ee;
+  --color-amber-soft: #fcf5e7;
+  --color-amber-ink: #764918;
+  --color-wood-light: #edc28b;
+  --color-wood-dark: #8c5326;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #006d5b;
+    outline-offset: 2px;
+  }
+}
+
+.workshop-dot-grid {
+  background-color: #f9faf7;
+  background-image: radial-gradient(#cbd4cd 0.9px, transparent 0.9px);
+  background-size: 18px 18px;
+}
+
+.workshop-blueprint-grid {
+  background-color: #f7f9f5;
+  background-image:
+    linear-gradient(to right, rgba(0, 109, 91, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 109, 91, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.workshop-range {
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #dde4de;
+  accent-color: #006d5b;
+}
+
+.workshop-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #006d5b;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(12, 36, 30, 0.28);
+  cursor: pointer;
+}
+
+.workshop-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #006d5b;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(12, 36, 30, 0.28);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
