@@ -366,16 +366,16 @@ function buildPrecisionGridScene(maxAnisotropy: number): BuiltKitScene {
 export const precisionGridKit: PropKitDefinition = {
   id: 'precision-grid',
   code: '组件 01',
-  name: '精准作业任务道具',
-  shortName: '精准作业任务道具',
-  subtitle: '九宫格激光切割椴木任务盒 · 下挂钩榫卯结构',
+  name: '精准作业道具',
+  shortName: '精准作业道具',
+  subtitle: '九宫格激光切割椴木盒 · 下挂钩榫卯结构',
   deliveryMode: '散件发货 · 免螺丝自主拼装',
   material: '3mm 激光切割椴木板',
   dimensions: '300 × 300 × 42 mm',
   partCount: 9,
   stepCount: 6,
   summary:
-    '由 9 块 3mm 椴木激光切割板件通过角榫、底槽与一体式下挂钩互锁构成的标准九宫格作业任务盒，无需螺丝或胶水即可稳固成型。',
+    '由 9 块 3mm 椴木激光切割板件通过角榫、底槽与一体式下挂钩互锁构成的标准九宫格作业盒，无需螺丝或胶水即可稳固成型。',
   usageNote:
     '所有板件表面均带激光刻字编号，拼装时请留意刻字朝向与半深槽方向，遇卡滞切勿强行按压。',
   defaultFrustumSize: 345,

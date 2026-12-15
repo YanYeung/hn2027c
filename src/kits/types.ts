@@ -80,9 +80,9 @@ export interface PoseUpdateContext {
   focusId: string | null;
   /** Value from -1 to 1 for props with live linear motion demo (e.g., 移动平台道具) */
   motionPosition: number;
-  /** Interactive slide/orientation/symbol controls for 目标搜索任务道具 */
+  /** Interactive slide/orientation/symbol controls for 目标搜索道具 */
   targetSearchState?: TargetSearchInteractiveState;
-  /** Interactive hoop angle/clearance/dimension controls for 复杂巡检任务道具 */
+  /** Interactive hoop angle/clearance/dimension controls for 复杂巡检道具 */
   complexInspectionState?: ComplexInspectionInteractiveState;
 }
 

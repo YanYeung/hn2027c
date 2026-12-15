@@ -1536,7 +1536,7 @@ function buildComplexInspectionScene(maxAnisotropy: number): BuiltKitScene {
 export const complexInspectionKit: PropKitDefinition = {
   id: 'complex-inspection',
   code: '组件 04',
-  name: '复杂巡检任务道具',
+  name: '复杂巡检道具',
   shortName: '复杂巡检道具',
   subtitle: '1.5m 双拼接竖杆 · 1m 横杆与 Ø700mm 水平/垂直可调圆环',
   deliveryMode: '标准体育器材',
@@ -1545,7 +1545,7 @@ export const complexInspectionKit: PropKitDefinition = {
   partCount: 10,
   stepCount: STEPS.length,
   summary:
-    '用于“复杂巡检”障碍穿越任务的标准体育训练组合：2 根 1.5 m 两节拼接竖杆配半圆底座，顶部由 2 个卡扣固定 1 m 横杆（跨距约 800 mm），中部由 2 个旋转卡扣夹持 Ø700 mm 圆环。',
+    '用于复杂巡检障碍穿越的标准体育训练组合：2 根 1.5 m 两节拼接竖杆配半圆底座，顶部由 2 个卡扣固定 1 m 横杆（跨距约 800 mm），中部由 2 个旋转卡扣夹持 Ø700 mm 圆环。',
   usageNote:
     '圆环直径约 700 mm，最高点与横杆底部净距约 500 mm，支持水平 / 垂直角度自由调节；发货清单共 10 件器材。',
   defaultFrustumSize: 1920,

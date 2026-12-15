@@ -1656,7 +1656,7 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
 export const targetSearchKit: PropKitDefinition = {
   id: 'target-search',
   code: '组件 03',
-  name: '目标搜索任务道具',
+  name: '目标搜索道具',
   shortName: '目标搜索道具',
   subtitle: '80cm 架空横杆 · 三脚架架设与 R/C、1-2-3 标靶调试',
   deliveryMode: '预装快拆',
@@ -1665,7 +1665,7 @@ export const targetSearchKit: PropKitDefinition = {
   partCount: PARTS_META.length,
   stepCount: STEPS.length,
   summary:
-    '用于目标搜索任务的架空横杆系统：底座中心对准黑色虚线交叉点，横杆垂直投影于黑色虚线上，搭载 R/C 与 1-2-3 黑体目标卡片。',
+    '用于目标搜索区域的架空横杆系统：底座中心对准黑色虚线交叉点，横杆垂直投影于黑色虚线上，搭载 R/C 与 1-2-3 黑体目标卡片。',
   usageNote:
     '架空高度 600–900 mm 可调；卡片内容为字母 R（行）/ C（列）与数字 1-2-3（黑体 ≥300 号），支持水平或垂直固定。',
   defaultFrustumSize: 1140,

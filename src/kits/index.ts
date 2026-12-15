@@ -15,18 +15,7 @@ export const PROP_KITS: PropKitDefinition[] = [
   complexInspectionKit,
 ];
 
-/**
- * 后续扩展预留卡片位（用于在首页展示平台对新增组件的持续扩展能力）
- */
-export const UPCOMING_KIT_SLOTS: UpcomingKitSlot[] = [
-  {
-    id: 'upcoming-prop-05',
-    code: '组件 05',
-    title: '后续竞赛道具 · 扩展位',
-    category: '待接入组件',
-    note: '复用统一浅色工坊视觉、爆炸拆解视图、局部特写镜头与零件高亮导览体系。',
-  },
-];
+export const UPCOMING_KIT_SLOTS: UpcomingKitSlot[] = [];
 
 export function getKitById(id: string): PropKitDefinition | undefined {
   return PROP_KITS.find((kit) => kit.id === id);

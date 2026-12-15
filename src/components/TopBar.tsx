@@ -50,7 +50,7 @@ export function TopBar({
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
-            道具目录
+            场地总览
             {isHome && (
               <span className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-workshop" />
             )}
