@@ -10,7 +10,7 @@ import {
 import fieldLayoutShowcaseImg from '../assets/images/field_layout_showcase_1797330813372.jpg';
 import { PROP_KITS } from '../kits';
 import { KitBlueprintPreview } from './BlueprintThumbnails';
-import { QihanLogo } from './QihanLogo';
+import { QishengLogo } from './QishengLogo';
 
 interface HomePageProps {
   onSelectKit: (kitId: string) => void;
@@ -107,7 +107,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
           </div>
 
           <div className="flex flex-1 items-center justify-start lg:justify-center">
-            <QihanLogo className="h-12 w-auto text-workshop sm:h-14 lg:h-[68px]" />
+            <QishengLogo className="h-12 w-auto sm:h-14 lg:h-[68px]" />
           </div>
 
           <div className="shrink-0">
@@ -302,7 +302,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
           )}
 
           {/* Integrated 4-Column Interactive Prop-Zone Index Bar */}
-          <div className="grid grid-cols-1 divide-y divide-line border-t border-line bg-bench sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div className="grid grid-cols-1 divide-y divide-line border-t border-line bg-bench sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-2 lg:divide-x">
             {PROP_KITS.map((kit, idx) => {
               const meta = FIELD_PLACEMENTS[kit.id];
               const isHighlighted = hoveredKitId === kit.id;
@@ -442,9 +442,9 @@ export function HomePage({ onSelectKit }: HomePageProps) {
       {/* Quiet Brand Footer */}
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <QihanLogo className="h-7 w-auto text-workshop" />
+          <QishengLogo className="h-8 w-auto" />
           <p className="text-[12.5px] text-ink-muted">
-            启涵科教 · 2027年数字素养提升实践活动 C类机器人道具组装指南
+            安徽祺胜 · 2027年数字素养提升实践活动 C类机器人道具组装指南
           </p>
         </div>
       </footer>
