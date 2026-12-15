@@ -36,7 +36,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
         </div>
 
         {/* Active Prop Kits Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {PROP_KITS.map((kit) => (
             <article
               key={kit.id}
@@ -72,13 +72,17 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                   <span>
                     {kit.supportsWiringDiagram
                       ? `${kit.partGroups.length} 项套件`
-                      : `${kit.partCount} 件零件`}
+                      : kit.supportsTargetSearchDemo
+                        ? `${kit.partGroups.length} 大组件`
+                        : `${kit.partCount} 件零件`}
                   </span>
                   <span className="text-line-strong">·</span>
                   <span>
                     {kit.supportsWiringDiagram
                       ? `${kit.stepCount} 步组装与接线`
-                      : `${kit.stepCount} 步拼装`}
+                      : kit.supportsTargetSearchDemo
+                        ? `${kit.stepCount} 步架设调试`
+                        : `${kit.stepCount} 步拼装`}
                   </span>
                 </div>
 
@@ -97,7 +101,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                     <div>材质：{kit.material}</div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-workshop px-4 py-2 text-[13px] font-medium text-white transition-colors group-hover:bg-workshop-dark">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-workshop px-4 py-2 text-[13px] font-medium text-white transition-colors group-hover:bg-workshop-dark">
                     <span>
                       {kit.supportsWiringDiagram
                         ? '进入 3D 接线指南'

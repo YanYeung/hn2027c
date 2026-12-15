@@ -45,6 +45,21 @@ export interface PropStepDefinition {
   bodyMode?: 'parts' | 'actions' | 'inspection';
 }
 
+export type TargetOrientation = 'vertical' | 'horizontal';
+
+export interface TargetSearchInteractiveState {
+  barHeightMm: number;
+  leftSlideMm: number;
+  rightSlideMm: number;
+  leftOrientation: TargetOrientation;
+  rightOrientation: TargetOrientation;
+  /** Smoothly damped 0 = vertical (side dovetail slot), 1 = horizontal (top dovetail slot) */
+  leftOrientBlend: number;
+  rightOrientBlend: number;
+  leftSymbol: string;
+  rightSymbol: string;
+}
+
 export interface PoseUpdateContext {
   stepIndex: number;
   progress: number;
@@ -52,6 +67,8 @@ export interface PoseUpdateContext {
   focusId: string | null;
   /** Value from -1 to 1 for props with live linear motion demo (e.g., 移动平台道具) */
   motionPosition: number;
+  /** Interactive slide/orientation/symbol controls for 目标搜索任务道具 */
+  targetSearchState?: TargetSearchInteractiveState;
 }
 
 export interface BuiltKitScene {
@@ -99,6 +116,7 @@ export interface PropKitDefinition {
   supportsFlatProfile?: boolean;
   supportsWiringDiagram?: boolean;
   supportsMotionDemo?: boolean;
+  supportsTargetSearchDemo?: boolean;
   motionDemoLabel?: string;
   strokeRangeMm?: number;
   buildScene: (maxAnisotropy: number) => BuiltKitScene;

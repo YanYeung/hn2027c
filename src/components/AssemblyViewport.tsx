@@ -12,6 +12,7 @@ import type {
   BuiltKitScene,
   CameraPreset,
   PropKitDefinition,
+  TargetSearchInteractiveState,
 } from '../kits/types';
 
 export interface AssemblyViewportHandle {
@@ -26,6 +27,7 @@ interface AssemblyViewportProps {
   exploded: boolean;
   focusId: string | null;
   motionPosition: number;
+  targetSearchState?: TargetSearchInteractiveState;
   selectedPartIndex: number | null;
   hoveredPartIndex: number | null;
   showLabels: boolean;
@@ -69,6 +71,7 @@ export const AssemblyViewport = forwardRef<
     exploded,
     focusId,
     motionPosition,
+    targetSearchState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,
@@ -92,6 +95,7 @@ export const AssemblyViewport = forwardRef<
     exploded,
     focusId,
     motionPosition,
+    targetSearchState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,
@@ -105,6 +109,7 @@ export const AssemblyViewport = forwardRef<
     exploded,
     focusId,
     motionPosition,
+    targetSearchState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,
@@ -342,6 +347,7 @@ export const AssemblyViewport = forwardRef<
         exploded: p.exploded,
         focusId: p.focusId,
         motionPosition: p.motionPosition,
+        targetSearchState: p.targetSearchState,
       });
 
       const activeIndices = new Set<number>();
@@ -883,6 +889,7 @@ export const AssemblyViewport = forwardRef<
     exploded,
     focusId,
     motionPosition,
+    targetSearchState,
     selectedPartIndex,
     hoveredPartIndex,
     showLabels,

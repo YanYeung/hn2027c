@@ -1,5 +1,6 @@
 import { mobilePlatformKit } from './mobilePlatformKit';
 import { precisionGridKit } from './precisionGridKit';
+import { targetSearchKit } from './targetSearchKit';
 import type { PropKitDefinition, UpcomingKitSlot } from './types';
 
 /**
@@ -9,6 +10,7 @@ import type { PropKitDefinition, UpcomingKitSlot } from './types';
 export const PROP_KITS: PropKitDefinition[] = [
   precisionGridKit,
   mobilePlatformKit,
+  targetSearchKit,
 ];
 
 /**
@@ -16,16 +18,9 @@ export const PROP_KITS: PropKitDefinition[] = [
  */
 export const UPCOMING_KIT_SLOTS: UpcomingKitSlot[] = [
   {
-    id: 'upcoming-prop-03',
-    code: '组件 03',
-    title: '后续竞赛道具 · 扩展位 A',
-    category: '待接入组件',
-    note: '支持激光切割板件、机械传动机构或复合任务装置直接接入统一 3D 组装工作台。',
-  },
-  {
     id: 'upcoming-prop-04',
     code: '组件 04',
-    title: '后续竞赛道具 · 扩展位 B',
+    title: '后续竞赛道具 · 扩展位',
     category: '待接入组件',
     note: '复用统一浅色工坊视觉、爆炸拆解视图、局部特写镜头与零件高亮导览体系。',
   },

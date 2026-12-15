@@ -18,13 +18,26 @@ import {
   Pause,
   Play,
   RotateCcw,
+  RotateCw,
   Scan,
+  SlidersHorizontal,
   Tag,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import type { PropKitDefinition } from '../kits/types';
+import {
+  BAR_MAX_HEIGHT_MM,
+  BAR_MIN_HEIGHT_MM,
+  DEFAULT_TARGET_SEARCH_STATE,
+  TARGET_DIGIT_OPTIONS,
+  TARGET_LETTER_OPTIONS,
+} from '../kits/targetSearchKit';
+import type {
+  PropKitDefinition,
+  TargetOrientation,
+  TargetSearchInteractiveState,
+} from '../kits/types';
 import {
   AssemblyViewport,
   type AssemblyViewportHandle,
@@ -70,6 +83,12 @@ export function AssemblyWorkbench({
   const [isMotionDemo, setIsMotionDemo] = useState(false);
   const [motionPosition, setMotionPosition] = useState(0);
 
+  // Target Search interactive demo state (used when kit.supportsTargetSearchDemo is true)
+  const [targetSearchState, setTargetSearchState] =
+    useState<TargetSearchInteractiveState>(DEFAULT_TARGET_SEARCH_STATE);
+  const [isTargetAutoSlide, setIsTargetAutoSlide] = useState(false);
+  const [targetControlsOpen, setTargetControlsOpen] = useState(true);
+
   // Kit-specific reference modals
   const [cuttingSheetOpen, setCuttingSheetOpen] = useState(false);
   const [profilePartIndex, setProfilePartIndex] = useState<number | null>(null);
@@ -87,6 +106,9 @@ export function AssemblyWorkbench({
     setHoveredPartIndex(null);
     setIsMotionDemo(false);
     setMotionPosition(0);
+    setTargetSearchState(DEFAULT_TARGET_SEARCH_STATE);
+    setIsTargetAutoSlide(false);
+    setTargetControlsOpen(true);
     setCuttingSheetOpen(false);
     setProfilePartIndex(null);
     setWiringDiagramView(null);
@@ -170,6 +192,94 @@ export function AssemblyWorkbench({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMotionDemo, kit.supportsMotionDemo]);
 
+  // Smooth orientation detach -> rotate 90° -> re-insert animation for Target Search prop
+  useEffect(() => {
+    if (!kit.supportsTargetSearchDemo) return;
+    const targetLeft = targetSearchState.leftOrientation === 'horizontal' ? 1 : 0;
+    const targetRight =
+      targetSearchState.rightOrientation === 'horizontal' ? 1 : 0;
+    if (
+      Math.abs(targetSearchState.leftOrientBlend - targetLeft) < 0.002 &&
+      Math.abs(targetSearchState.rightOrientBlend - targetRight) < 0.002
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speed = 1.45; // full slide-out, 90° turn, and slide-in in ~0.7s
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      let stillMoving = false;
+      setTargetSearchState((prev) => {
+        const gL = prev.leftOrientation === 'horizontal' ? 1 : 0;
+        const gR = prev.rightOrientation === 'horizontal' ? 1 : 0;
+
+        const stepTowards = (cur: number, goal: number) => {
+          const diff = goal - cur;
+          if (Math.abs(diff) <= speed * dt) return goal;
+          stillMoving = true;
+          return cur + Math.sign(diff) * speed * dt;
+        };
+
+        const nextL = stepTowards(prev.leftOrientBlend, gL);
+        const nextR = stepTowards(prev.rightOrientBlend, gR);
+
+        if (nextL === prev.leftOrientBlend && nextR === prev.rightOrientBlend) {
+          return prev;
+        }
+        return {
+          ...prev,
+          leftOrientBlend: nextL,
+          rightOrientBlend: nextR,
+        };
+      });
+
+      if (stillMoving) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [
+    kit.supportsTargetSearchDemo,
+    targetSearchState.leftOrientation,
+    targetSearchState.rightOrientation,
+    targetSearchState.leftOrientBlend,
+    targetSearchState.rightOrientBlend,
+  ]);
+
+  // Smooth auto-sliding demonstration along the 80cm square tube
+  useEffect(() => {
+    if (!isTargetAutoSlide || !kit.supportsTargetSearchDemo) return;
+
+    let rafId = 0;
+    let phase = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      phase += dt * 1.1;
+      const wave = (Math.sin(phase) + 1) * 0.5; // 0..1
+      const leftMm = Math.round(-330 + wave * 230); // -330 .. -100 mm
+      const rightMm = Math.round(100 + (1 - wave) * 230); // 330 .. 100 mm
+      setTargetSearchState((prev) => ({
+        ...prev,
+        leftSlideMm: leftMm,
+        rightSlideMm: rightMm,
+      }));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isTargetAutoSlide, kit.supportsTargetSearchDemo]);
+
   const goToStep = useCallback(
     (targetIdx: number, autoPlay = false) => {
       const clamped = Math.max(0, Math.min(kit.steps.length - 1, targetIdx));
@@ -217,6 +327,7 @@ export function AssemblyWorkbench({
       setIsPlaying(false);
       if (nextExploded) {
         setIsMotionDemo(false);
+        setIsTargetAutoSlide(false);
       }
       viewportRef.current?.goToPreset(
         kit.defaultCamera,
@@ -384,6 +495,9 @@ export function AssemblyWorkbench({
           exploded={exploded}
           focusId={focusId}
           motionPosition={motionPosition}
+          targetSearchState={
+            kit.supportsTargetSearchDemo ? targetSearchState : undefined
+          }
           selectedPartIndex={selectedPartIndex}
           hoveredPartIndex={hoveredPartIndex}
           showLabels={showLabels}
@@ -522,6 +636,243 @@ export function AssemblyWorkbench({
               </div>
             </div>
           )}
+
+          {/* Target Search Interactive Slide / Orientation / Height / Symbol Tray */}
+          {kit.supportsTargetSearchDemo &&
+            dockOpen &&
+            targetControlsOpen &&
+            !exploded &&
+            (stepIndex === 0 || stepIndex === kit.steps.length - 1) && (
+              <div className="pointer-events-auto w-full max-w-[800px] rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 shadow-md">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                  <div className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-workshop" />
+                    <span>架空横杆高度 · 滑块滑动与 R/C、1-2-3 卡片姿态演示</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1.5 rounded border border-line bg-bench px-2 py-0.5">
+                      <span className="whitespace-nowrap text-[11px] text-ink-muted">
+                        离地高度
+                      </span>
+                      <input
+                        type="range"
+                        min={BAR_MIN_HEIGHT_MM}
+                        max={BAR_MAX_HEIGHT_MM}
+                        step={10}
+                        value={targetSearchState.barHeightMm}
+                        onChange={(e) =>
+                          setTargetSearchState((prev) => ({
+                            ...prev,
+                            barHeightMm: Number(e.target.value),
+                          }))
+                        }
+                        aria-label="架空横杆离地高度（600至900毫米）"
+                        className="workshop-range w-20"
+                      />
+                      <span className="w-[46px] text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
+                        {targetSearchState.barHeightMm} mm
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsTargetAutoSlide((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
+                        isTargetAutoSlide
+                          ? 'border-workshop bg-workshop text-white'
+                          : 'border-line-strong bg-surface text-ink hover:border-workshop hover:text-workshop'
+                      }`}
+                    >
+                      <MoveHorizontal className="h-3 w-3" />
+                      <span>{isTargetAutoSlide ? '停止自动滑动' : '自动滑动'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsTargetAutoSlide(false);
+                        setTargetSearchState((prev) => ({
+                          ...DEFAULT_TARGET_SEARCH_STATE,
+                          leftOrientBlend: prev.leftOrientBlend,
+                          rightOrientBlend: prev.rightOrientBlend,
+                        }));
+                      }}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-line bg-surface-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-muted transition-colors hover:border-workshop hover:text-workshop"
+                    >
+                      <RotateCw className="h-3 w-3" />
+                      <span>恢复默认</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {/* Left Module M1 Controls (字母 R 行 / C 列) */}
+                  <div className="rounded-md border border-line bg-bench px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
+                        M1 字母卡滑块
+                      </span>
+                      <div className="inline-flex rounded border border-line bg-surface p-0.5">
+                        {(
+                          [
+                            ['vertical', '垂直'],
+                            ['horizontal', '水平'],
+                          ] as [TargetOrientation, string][]
+                        ).map(([orient, label]) => (
+                          <button
+                            key={orient}
+                            type="button"
+                            onClick={() =>
+                              setTargetSearchState((prev) => ({
+                                ...prev,
+                                leftOrientation: orient,
+                              }))
+                            }
+                            className={`whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                              targetSearchState.leftOrientation === orient
+                                ? 'bg-workshop text-white'
+                                : 'text-ink-muted hover:text-ink'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <input
+                        type="range"
+                        min={-340}
+                        max={-85}
+                        value={targetSearchState.leftSlideMm}
+                        onChange={(e) => {
+                          setIsTargetAutoSlide(false);
+                          setTargetSearchState((prev) => ({
+                            ...prev,
+                            leftSlideMm: Number(e.target.value),
+                          }));
+                        }}
+                        aria-label="左侧字母卡滑块沿方管位置"
+                        className="workshop-range flex-1"
+                      />
+                      <span className="w-[54px] shrink-0 text-right font-mono text-[11px] text-ink-muted tabular-nums">
+                        {Math.abs(targetSearchState.leftSlideMm)} mm
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center justify-between gap-1.5">
+                      <span className="text-[11px] text-ink-muted">
+                        字母卡（二选一）
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {TARGET_LETTER_OPTIONS.map((sym) => (
+                          <button
+                            key={sym}
+                            type="button"
+                            onClick={() =>
+                              setTargetSearchState((prev) => ({
+                                ...prev,
+                                leftSymbol: sym,
+                              }))
+                            }
+                            className={`inline-flex h-5 items-center justify-center whitespace-nowrap rounded border px-2 font-mono text-[11px] font-bold transition-colors ${
+                              targetSearchState.leftSymbol === sym
+                                ? 'border-workshop bg-workshop text-white'
+                                : 'border-line bg-surface text-ink hover:border-workshop hover:text-workshop'
+                            }`}
+                          >
+                            {sym === 'R' ? 'R（行）' : 'C（列）'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Module M2 Controls (数字 1 / 2 / 3) */}
+                  <div className="rounded-md border border-line bg-bench px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
+                        M2 数字卡滑块
+                      </span>
+                      <div className="inline-flex rounded border border-line bg-surface p-0.5">
+                        {(
+                          [
+                            ['vertical', '垂直'],
+                            ['horizontal', '水平'],
+                          ] as [TargetOrientation, string][]
+                        ).map(([orient, label]) => (
+                          <button
+                            key={orient}
+                            type="button"
+                            onClick={() =>
+                              setTargetSearchState((prev) => ({
+                                ...prev,
+                                rightOrientation: orient,
+                              }))
+                            }
+                            className={`whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                              targetSearchState.rightOrientation === orient
+                                ? 'bg-workshop text-white'
+                                : 'text-ink-muted hover:text-ink'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <input
+                        type="range"
+                        min={85}
+                        max={340}
+                        value={targetSearchState.rightSlideMm}
+                        onChange={(e) => {
+                          setIsTargetAutoSlide(false);
+                          setTargetSearchState((prev) => ({
+                            ...prev,
+                            rightSlideMm: Number(e.target.value),
+                          }));
+                        }}
+                        aria-label="右侧数字卡滑块沿方管位置"
+                        className="workshop-range flex-1"
+                      />
+                      <span className="w-[54px] shrink-0 text-right font-mono text-[11px] text-ink-muted tabular-nums">
+                        {targetSearchState.rightSlideMm} mm
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 flex items-center justify-between gap-1.5">
+                      <span className="text-[11px] text-ink-muted">
+                        数字卡（三选一）
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {TARGET_DIGIT_OPTIONS.map((sym) => (
+                          <button
+                            key={sym}
+                            type="button"
+                            onClick={() =>
+                              setTargetSearchState((prev) => ({
+                                ...prev,
+                                rightSymbol: sym,
+                              }))
+                            }
+                            className={`flex h-5 w-7 items-center justify-center rounded border font-mono text-[11px] font-bold transition-colors ${
+                              targetSearchState.rightSymbol === sym
+                                ? 'border-workshop bg-workshop text-white'
+                                : 'border-line bg-surface text-ink hover:border-workshop hover:text-workshop'
+                            }`}
+                          >
+                            {sym}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
           {/* Unified Collapsible Bottom Control Dock */}
           {dockOpen ? (
@@ -676,6 +1027,30 @@ export function AssemblyWorkbench({
                     <span className="hidden sm:inline">
                       {isMotionDemo ? '往复中' : '通电运行'}
                     </span>
+                  </button>
+                )}
+
+                {kit.supportsTargetSearchDemo && !exploded && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (stepIndex > 0 && stepIndex < kit.steps.length - 1) {
+                        goToStep(kit.steps.length - 1, false);
+                        setTargetControlsOpen(true);
+                        return;
+                      }
+                      setTargetControlsOpen((prev) => !prev);
+                    }}
+                    title="展开或收起滑块滑动与横竖姿态调试面板"
+                    className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded border px-2 text-[11.5px] font-medium transition-colors ${
+                      targetControlsOpen &&
+                      (stepIndex === 0 || stepIndex === kit.steps.length - 1)
+                        ? 'border-workshop/40 bg-workshop-pale text-workshop'
+                        : 'border-line text-ink-muted hover:border-workshop hover:text-workshop'
+                    }`}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">姿态调试</span>
                   </button>
                 )}
 

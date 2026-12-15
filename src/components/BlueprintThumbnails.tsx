@@ -141,6 +141,164 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
     );
   }
 
+  if (kitId === 'target-search') {
+    return (
+      <svg
+        viewBox="0 0 360 220"
+        className="h-full w-full select-none"
+        aria-hidden="true"
+      >
+        {/* 80cm crossbar span callout dashed line */}
+        <g stroke="#006d5b" strokeWidth="0.9" strokeOpacity="0.52" fill="none">
+          <line x1="68" y1="88" x2="294" y2="30" strokeDasharray="3 3" />
+          <circle cx="68" cy="88" r="2" fill="#006d5b" />
+          <circle cx="294" cy="30" r="2" fill="#006d5b" />
+        </g>
+
+        {/* Black dashed floor crosshair (底座中心与交叉点重合，横杆垂直投影于黑色虚线上) */}
+        <g stroke="#1c2825" strokeWidth="1.2" strokeOpacity="0.65" strokeDasharray="5 4" fill="none">
+          <line x1="88" y1="204" x2="272" y2="156" />
+          <line x1="138" y1="166" x2="224" y2="196" />
+        </g>
+
+        {/* Ground contact shadow beneath tripod */}
+        <ellipse cx="180" cy="182" rx="50" ry="11" fill="#1c2825" fillOpacity="0.08" />
+
+        {/* Floor telescoping tripod (3 splayed dark legs + spreader + center column) */}
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Rear leg */}
+          <line x1="180" y1="126" x2="178" y2="172" stroke="#334155" strokeWidth="3.2" />
+          {/* Left & Right splayed legs */}
+          <line x1="180" y1="126" x2="132" y2="188" stroke="#1e252a" strokeWidth="4" />
+          <line x1="180" y1="126" x2="228" y2="188" stroke="#1e252a" strokeWidth="4" />
+          {/* Spreader struts */}
+          <line x1="180" y1="154" x2="154" y2="158" stroke="#475569" strokeWidth="2" />
+          <line x1="180" y1="154" x2="206" y2="158" stroke="#475569" strokeWidth="2" />
+          {/* Vertical center column */}
+          <line x1="180" y1="154" x2="180" y2="70" stroke="#1e252a" strokeWidth="4.4" />
+          {/* Spider hub & locking knob */}
+          <rect x="172" y="118" width="16" height="12" rx="2" fill="#0f172a" />
+          <circle cx="192" cy="124" r="3" fill="#334155" />
+          {/* Top 1/4" tripod platform */}
+          <ellipse cx="180" cy="70" rx="10" ry="3.6" fill="#0f172a" />
+          {/* Brass 1/4" interface accent */}
+          <rect x="176" y="64" width="8" height="6" rx="1" fill="#d4a441" stroke="#854d0e" strokeWidth="0.7" />
+        </g>
+
+        {/* 80cm White 20x20mm Square Tube + Pre-installed White 1/4" Adapter Block */}
+        <g strokeLinejoin="round">
+          {/* Pre-installed white rectangular adapter block */}
+          <polygon
+            points="166,64 196,56 202,60 172,68"
+            fill="#eef2ee"
+            stroke="#64748b"
+            strokeWidth="1"
+          />
+          {/* White 80cm square tube */}
+          <polygon
+            points="68,94 290,36 296,40 74,98"
+            fill="#ffffff"
+            stroke="#64748b"
+            strokeWidth="1.1"
+          />
+          <polygon
+            points="74,98 296,40 296,47 74,105"
+            fill="#e5ebe7"
+            stroke="#64748b"
+            strokeWidth="1.1"
+          />
+        </g>
+
+        {/* Left Combined Target Slider Module M1 (White dovetail sleeve + Vertical 10x10cm "R" board) */}
+        <g strokeLinejoin="round">
+          {/* White 4-sided dovetail sleeve */}
+          <polygon
+            points="120,76 138,71 144,75 126,80"
+            fill="#f1f5f2"
+            stroke="#64748b"
+            strokeWidth="1"
+          />
+          {/* Vertical 10x10cm target plate (R) */}
+          <polygon
+            points="116,74 150,65 150,103 116,112"
+            fill="#ffffff"
+            stroke="#7c5330"
+            strokeWidth="1.35"
+          />
+          <text
+            x="133"
+            y="95"
+            textAnchor="middle"
+            fill="#141918"
+            fontSize="21"
+            fontWeight="800"
+            fontFamily="SimHei, Heiti SC, PingFang SC, sans-serif"
+            transform="skewY(-14) translate(0, 34)"
+          >
+            R
+          </text>
+        </g>
+
+        {/* Right Combined Target Slider Module M2 (White dovetail sleeve + Horizontal 10x10cm "2" board) */}
+        <g strokeLinejoin="round">
+          {/* White 4-sided dovetail sleeve */}
+          <polygon
+            points="214,52 232,47 238,51 220,56"
+            fill="#f1f5f2"
+            stroke="#64748b"
+            strokeWidth="1"
+          />
+          {/* Horizontal flat 10x10cm target plate (2) on top dovetail slot */}
+          <polygon
+            points="196,44 232,34 260,48 224,58"
+            fill="#ffffff"
+            stroke="#7c5330"
+            strokeWidth="1.35"
+          />
+          <text
+            x="228"
+            y="50"
+            textAnchor="middle"
+            fill="#141918"
+            fontSize="15"
+            fontWeight="800"
+            fontFamily="SimHei, Heiti SC, PingFang SC, sans-serif"
+          >
+            2
+          </text>
+        </g>
+
+        {/* Spare interchangeable plywood boards on floor right (C / 1 / 3) */}
+        <g stroke="#7c5330" strokeWidth="1" strokeLinejoin="round">
+          <rect x="272" y="156" width="22" height="22" rx="1.5" fill="#fafbf9" />
+          <text x="283" y="172" textAnchor="middle" fill="#141918" fontSize="11" fontWeight="800" fontFamily="SimHei, Heiti SC, sans-serif">
+            C
+          </text>
+          <rect x="298" y="160" width="22" height="22" rx="1.5" fill="#e5d4b3" />
+          <rect x="305" y="167" width="8" height="8" rx="1" fill="#ffffff" stroke="#94a3b8" strokeWidth="0.8" />
+        </g>
+
+        {/* Technical blueprint annotations */}
+        <g
+          fontFamily="Noto Sans SC, PingFang SC, sans-serif"
+          fontSize="10"
+          fill="#006d5b"
+          fontWeight="600"
+        >
+          <text x="16" y="26">
+            80cm 20×20mm方管 · 离地 600–900 mm
+          </text>
+          <text x="16" y="206" fill="#586661" fontWeight="500">
+            R/C 与 1-2-3 黑体标靶
+          </text>
+          <text x="248" y="206" fill="#586661" fontWeight="500">
+            4 步架设与姿态演示
+          </text>
+        </g>
+      </svg>
+    );
+  }
+
   // 1-meter belt-driven 2040 linear stage + Arduino UNO / CNC Shield V3 wiring preview
   return (
     <svg
@@ -300,6 +458,42 @@ export function PartGroupThumbnail({
           strokeWidth={isBase ? 5 : 3.5}
           strokeLinejoin="round"
         />
+      </svg>
+    );
+  }
+
+  if (kitId === 'target-search') {
+    return (
+      <svg viewBox="0 0 64 42" className="h-full w-full" aria-hidden="true">
+        {groupIndex === 0 && (
+          <g strokeLinecap="round" strokeLinejoin="round">
+            <line x1="32" y1="6" x2="32" y2="27" stroke="#1e252a" strokeWidth="2.8" />
+            <line x1="32" y1="22" x2="18" y2="38" stroke="#1e252a" strokeWidth="2.4" />
+            <line x1="32" y1="22" x2="46" y2="38" stroke="#1e252a" strokeWidth="2.4" />
+            <line x1="32" y1="22" x2="32" y2="36" stroke="#475569" strokeWidth="1.8" />
+            <rect x="28" y="20" width="8" height="4" rx="1" fill="#0f172a" />
+            <rect x="30" y="3" width="4" height="3.5" rx="0.8" fill="#cbd5e1" stroke="#475569" strokeWidth="0.6" />
+          </g>
+        )}
+        {groupIndex === 1 && (
+          <g>
+            <rect x="5" y="14" width="54" height="7" rx="1.2" fill="#ffffff" stroke="#64748b" strokeWidth="1.3" />
+            <rect x="22" y="21" width="20" height="7" rx="1.2" fill="#f1f5f2" stroke="#64748b" strokeWidth="1.2" />
+            <circle cx="32" cy="24.5" r="2.2" fill="#d4a441" stroke="#854d0e" strokeWidth="0.7" />
+            <circle cx="26" cy="24.5" r="1.2" fill="#1e252a" />
+            <circle cx="38" cy="24.5" r="1.2" fill="#1e252a" />
+          </g>
+        )}
+        {groupIndex === 2 && (
+          <g>
+            <rect x="8" y="8" width="20" height="24" rx="1.5" fill="#ffffff" stroke="#7c5330" strokeWidth="1.3" />
+            <text x="18" y="24" textAnchor="middle" fill="#141918" fontSize="12" fontWeight="800">
+              R
+            </text>
+            <rect x="34" y="10" width="22" height="22" rx="1.5" fill="#e5d4b3" stroke="#7c5330" strokeWidth="1.3" />
+            <rect x="41" y="16" width="8" height="10" rx="1" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+          </g>
+        )}
       </svg>
     );
   }
