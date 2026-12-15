@@ -305,105 +305,89 @@ const PARTS_META: PropPartMeta[] = [
   {
     index: 0,
     id: 'B1',
-    name: '左侧半圆配重底座',
+    name: '左半圆底座',
     groupIndex: 0,
-    groupName: '半圆配重底座',
-    description:
-      '标准体育训练用黄色半球形配重底座（直径约 200 mm，高约 105 mm），顶部中心带 Ø25 mm 竖杆插孔；底部可灌水或灌沙增重以防倾倒。',
-    orientationHint:
-      '平放于地面，与右侧底座中心间距约 785–800 mm，确保顶部插孔竖直朝上。',
-    dimensionsText: 'Ø200 × 105 mm · 居中 Ø25 mm 插孔',
+    groupName: '半圆底座',
+    description: '用来插立左侧竖杆，底部可灌水或灌沙配重防倒。',
+    orientationHint: '平放地面，与右底座相距约 80cm。',
+    dimensionsText: '可注水配重',
     anchor: [-POLE_HALF_SPAN_MM, 56, 0],
   },
   {
     index: 1,
     id: 'B2',
-    name: '右侧半圆配重底座',
+    name: '右半圆底座',
     groupIndex: 0,
-    groupName: '半圆配重底座',
-    description:
-      '同规格黄色半球形配重底座，与左侧底座对称摆放支撑右侧 1.5 m 拼接竖杆，共同构成约 800 mm 宽的巡检障碍门框。',
-    orientationHint:
-      '与左侧底座保持左右对齐、中心距约 785–800 mm，灌水/灌沙配重后更稳固。',
-    dimensionsText: 'Ø200 × 105 mm · 居中 Ø25 mm 插孔',
+    groupName: '半圆底座',
+    description: '用来插立右侧竖杆，与左底座对齐摆放。',
+    orientationHint: '与左底座保持对齐，相距约 80cm。',
+    dimensionsText: '可注水配重',
     anchor: [POLE_HALF_SPAN_MM, 56, 0],
   },
   {
     index: 2,
     id: 'P1',
-    name: '左侧 1.5m 两节拼接竖杆',
+    name: '左竖杆（两节拼接）',
     groupIndex: 1,
-    groupName: '1.5m 两节拼接竖杆',
-    description:
-      '由 2 节 75 cm（750 mm）黄色标志杆通过中部黑色螺纹接头拧紧拼接而成，总高约 1500 mm（Ø25 mm），底端垂直插入左侧半圆底座。',
-    orientationHint:
-      '先将两节 75 cm 杆件对准黑色螺纹接口旋紧，再将底端插到底座插孔底部。',
-    dimensionsText: '总高 1500 mm（75 cm × 2 节拼接）· Ø25 mm',
+    groupName: '两节拼接竖杆',
+    description: '由两节短杆拧紧接成长竖杆，插进左底座。',
+    orientationHint: '中间黑色螺纹拧紧后再插到底座里。',
+    dimensionsText: '两节拧紧',
     anchor: [-POLE_HALF_SPAN_MM, 1080, 0],
   },
   {
     index: 3,
     id: 'P2',
-    name: '右侧 1.5m 两节拼接竖杆',
+    name: '右竖杆（两节拼接）',
     groupIndex: 1,
-    groupName: '1.5m 两节拼接竖杆',
-    description:
-      '由 2 节 75 cm（750 mm）黄色标志杆螺纹拼接而成，总高约 1500 mm（Ø25 mm），与左侧竖杆平行垂直立于右侧半圆底座。',
-    orientationHint:
-      '确认中部黑色拼接缝拧紧无松动，双竖杆保持垂直且彼此平行。',
-    dimensionsText: '总高 1500 mm（75 cm × 2 节拼接）· Ø25 mm',
+    groupName: '两节拼接竖杆',
+    description: '由两节短杆拧紧接成长竖杆，插进右底座。',
+    orientationHint: '中间黑色螺纹拧紧后再插到底座里。',
+    dimensionsText: '两节拧紧',
     anchor: [POLE_HALF_SPAN_MM, 1080, 0],
   },
   {
     index: 4,
     id: 'C1',
-    name: '上部横杆十字卡扣（2 个）',
+    name: '上部横杆卡扣（2 个）',
     groupIndex: 3,
-    groupName: '360° 万向旋转卡扣',
-    description:
-      '发货 4 个卡扣中的 2 个：双圆管 90° 十字旋转卡扣，分别卡在左、右竖杆上部约 1420 mm 处，将 1 m 水平横杆牢固固定在门框顶端。',
-    orientationHint:
-      '后口卡紧竖杆，前口转至水平方向卡入横杆；左右两个卡扣保持同一高度。',
-    dimensionsText: '双 Ø25 mm 弹簧卡口 · 360° 旋转 · 2 个',
+    groupName: '旋转卡扣',
+    description: '卡在两根竖杆上方，用来横着夹住顶部横杆。',
+    orientationHint: '左右卡扣装在同一高度，前卡口转成水平方向。',
+    dimensionsText: '上部固定横杆',
     anchor: [-POLE_HALF_SPAN_MM, 1420, 22],
   },
   {
     index: 5,
     id: 'H1',
-    name: '1m 顶部横杆标志杆',
+    name: '顶部横杆',
     groupIndex: 2,
-    groupName: '1m 横杆标志杆',
-    description:
-      '发货为标准 1 根 1 m（1000 mm）整根黄色体育标志圆杆（Ø25 mm），架设于两根间距约 800 mm 的竖杆上方（满足规则约 800 mm 横杆跨距，两端各富余约 100 mm 便于卡扣调节）。',
-    orientationHint:
-      '居中卡入左右上部十字卡扣 C1，调平后使横杆底部与垂直圆环最高点净距约 500 mm。',
-    dimensionsText: '发货长 1000 mm（有效跨距 ~800 mm）· Ø25 mm',
+    groupName: '顶部横杆',
+    description: '整根黄色圆杆，横卡在两根竖杆上方。',
+    orientationHint: '居中卡进左右卡扣，两端各多出一点方便调节。',
+    dimensionsText: '1 根整杆',
     anchor: [0, 1420, 32],
   },
   {
     index: 6,
     id: 'C2',
-    name: '下部圆环旋转卡扣（2 个）',
+    name: '下部圆环卡扣（2 个）',
     groupIndex: 3,
-    groupName: '360° 万向旋转卡扣',
-    description:
-      '发货 4 个卡扣中的另 2 个：分别卡在左、右竖杆中部约 558 mm 高度，内侧夹口夹紧 Ø700 mm 圆环左右两侧；内置 360° 旋转轴使圆环可在垂直与水平角度间轻松切换。',
-    orientationHint:
-      '左右对称卡于同一高度，扁平夹口朝向门框内侧并保持同一水平轴线以便圆环顺畅翻转。',
-    dimensionsText: '管-环万向旋转卡扣 · 水平/垂直可调 · 2 个',
+    groupName: '旋转卡扣',
+    description: '卡在竖杆中下部，向内夹住红圆环，支持翻转角度。',
+    orientationHint: '左右装在同一高度，夹口朝向门框内侧。',
+    dimensionsText: '下部夹持圆环',
     anchor: [POLE_HALF_SPAN_MM - 28, HOOP_CENTER_Y_MM, 0],
   },
   {
     index: 7,
     id: 'R1',
-    name: 'Ø700mm 可调角度圆环',
+    name: '红色圆环',
     groupIndex: 4,
-    groupName: 'Ø700mm 敏捷圆环',
-    description:
-      '标准体育训练敏捷圆环，外径约 700 mm；通过左右两个旋转卡扣 C2 悬吊在双竖杆之间，垂直放置时最高点距离横杆底部约 500 mm，可顺畅翻转至水平或任意角度。',
-    orientationHint:
-      '左右对称卡入 C2 夹口中心，翻转角度时双手轻托圆环两侧同步旋转即可。',
-    dimensionsText: '直径 Ø700 mm · 垂直/水平角度可调',
+    groupName: '红色圆环',
+    description: '卡在左右旋转卡扣中间，可调成垂直或水平方向。',
+    orientationHint: '左右对称卡进夹口，翻转时双手托住两侧轻转。',
+    dimensionsText: '水平/垂直可调',
     anchor: [0, HOOP_CENTER_Y_MM + HOOP_OUTER_R_MM, 0],
   },
 ];
@@ -411,42 +395,37 @@ const PARTS_META: PropPartMeta[] = [
 const PART_GROUPS: PropPartGroup[] = [
   {
     groupIndex: 0,
-    name: '半圆配重底座',
+    name: '半圆底座',
     codes: 'B1 / B2 · 2 个',
-    description:
-      '黄色半球形标准底座，顶部带 Ø25 mm 插孔，底座可灌水/灌沙配重防倾倒。',
+    description: '支撑两根竖杆，底部可注水或灌沙配重。',
     partIndices: [0, 1],
   },
   {
     groupIndex: 1,
-    name: '1.5m 两节拼接竖杆',
-    codes: 'P1 / P2 · 2 根（4 节）',
-    description:
-      '每根由 2 节 75 cm 黄色标志杆通过黑色螺纹接口拼接而成，组装总高 1.5 m。',
+    name: '两节拼接竖杆',
+    codes: 'P1 / P2 · 2 根',
+    description: '每根由两节黄色杆拧紧拼成，插在底座上。',
     partIndices: [2, 3],
   },
   {
     groupIndex: 2,
-    name: '1m 横杆标志杆',
+    name: '顶部横杆',
     codes: 'H1 · 1 根',
-    description:
-      '1000 mm 整根黄色标志杆，跨装于约 800 mm 宽的双竖杆上方，两端各余约 100 mm。',
+    description: '整根黄色横杆，卡在门框顶部。',
     partIndices: [5],
   },
   {
     groupIndex: 3,
-    name: '360° 万向旋转卡扣',
+    name: '旋转卡扣',
     codes: 'C1 / C2 · 共 4 个',
-    description:
-      '上部 2 个固定横杆（C1），下部 2 个夹持圆环（C2）并实现水平/垂直旋转调节。',
+    description: '上面 2 个卡横杆，下面 2 个夹圆环。',
     partIndices: [4, 6],
   },
   {
     groupIndex: 4,
-    name: 'Ø700mm 可调角度圆环',
+    name: '红色圆环',
     codes: 'R1 · 1 个',
-    description:
-      '直径约 700 mm 标准体育训练圆环，最高点与横杆底部净距约 500 mm，角度可调。',
+    description: '夹在门框中间，可垂直或水平翻转。',
     partIndices: [7],
   },
 ];
@@ -454,85 +433,80 @@ const PART_GROUPS: PropPartGroup[] = [
 const STEPS: PropStepDefinition[] = [
   {
     index: 0,
-    title: '第 1 步 · 发货清单清点与障碍尺寸总览',
-    summary:
-      '按实际发货清单核对全部 10 件体育训练器材：1 根 1 m 横杆、2 根 1.5 m 两节拼接竖杆（4 节 75 cm）、2 个半圆底座、4 个万向卡扣及 1 个 Ø700 mm 圆环。',
+    title: '清点器材',
+    summary: '核对 2 个底座、2 根两节竖杆、1 根横杆、4 个卡扣和 1 个红圆环。',
     highlightParts: [0, 1, 2, 3, 4, 5, 6, 7],
     actions: [],
-    tipTitle: '发货尺寸与赛规说明',
-    tip: '赛规要求横杆长约 800 mm，实际发货配备 1 m（1000 mm）标准标志杆，架设时两竖杆间距约 800 mm、横杆两端各伸出约 100 mm，更便于卡扣锁紧与宽窄微调。可点击左上角“发货实物对照”查看实物照片。',
+    tipTitle: '认件提示',
+    tip: '不确定配件样子时，可点左上角「配件实物图」直接看实物照片。',
     durationMs: 1200,
     bodyMode: 'parts',
   },
   {
     index: 1,
-    title: '第 2 步 · 拼接 1.5m 两节竖杆并插入底座',
-    summary:
-      '将两根 1.5 m 拼接杆各自旋紧成型，垂直插入左右两个半圆配重底座中，摆放出约 800 mm 间距的门框立柱。',
+    title: '拼竖杆并插进底座',
+    summary: '先把两根竖杆各自拧紧接长，再插进两个半圆底座摆成门框。',
     highlightParts: [0, 1, 2, 3],
     actions: [
-      '取出 2 个黄色半圆底座 B1、B2（建议从底塞注入清水或细沙配重），按中心距约 785–800 mm 平行摆放于地面。',
-      '将每根 1.5 m 竖杆的上下两节 75 cm 黄色杆件（P1、P2）对准中部黑色螺纹接头，顺时针旋紧至接缝贴合。',
-      '将两根 1.5 m 拼接竖杆底端垂直插入半圆底座中心插孔到底，确认双杆竖直、无明显倾斜。',
+      '把 2 个半圆底座相距约 80cm 平行摆在地面（建议先注水配重）。',
+      '将每根竖杆的两节杆对准黑色螺纹拧紧。',
+      '把两根竖杆垂直插到底座插孔底部。',
     ],
-    tipTitle: '拼接防松与配重提示',
-    tip: '两节 75 cm 杆件连接处为黑色螺纹接口，请先对正牙口再旋紧；室内平滑地面架设时强烈建议给半圆底座注水配重，防止翻转圆环时底座移位。',
+    tipTitle: '防晃提醒',
+    tip: '室内光滑地面建议给底座注水或灌沙，防止翻动圆环时底座滑动。',
     focusId: 'pole-splice',
-    focusLabel: '查看 75cm 杆件黑色螺纹拼接特写',
+    focusLabel: '看竖杆拧紧接口',
     durationMs: 2600,
     bodyMode: 'actions',
   },
   {
     index: 2,
-    title: '第 3 步 · 安装上部 2 个卡扣与 1m 横杆',
-    summary:
-      '在左、右竖杆顶部向下约 100 mm 处（离地约 1420 mm）各卡装 1 个黑色卡扣，随后压入 1 m 黄色横杆形成门框上梁。',
+    title: '装上部卡扣与横杆',
+    summary: '在竖杆靠近顶部处卡上 2 个卡扣，再卡入顶部横杆。',
     highlightParts: [4, 5],
     actions: [
-      '取 2 个黑色卡扣 C1，分别卡在左、右两根 1.5 m 竖杆上部同一高度（默认杆心离地约 1420 mm，横杆底部离地约 1408 mm）。',
-      '将卡扣前侧卡口旋转调整至水平方向，确保左右两个前卡口处于同一水平线。',
-      '将 1 m 黄色标志杆 H1 居中按压卡入左右卡扣中，两端各留出约 100 mm 余量，轻按确认牢固无滑脱。',
+      '把 2 个卡扣（C1）分别卡在左右竖杆上部同一高度。',
+      '将前侧卡口转到水平方向，确保左右齐平。',
+      '把横杆（H1）居中按进两个卡扣里，两端略微多出即可。',
     ],
-    tipTitle: '横杆水平度检查',
-    tip: '若左右卡扣高度略有偏差，可直接双手扶住卡扣沿竖杆上下滑动微调，使 1 m 横杆保持水平后再进行下一步装环。',
+    tipTitle: '调平技巧',
+    tip: '横杆歪斜时，直接上下轻滑卡扣就能调平。',
     focusId: 'crossbar-clip',
-    focusLabel: '查看上部卡扣固定 1m 横杆特写',
+    focusLabel: '看横杆卡扣特写',
     durationMs: 2400,
     bodyMode: 'actions',
   },
   {
     index: 3,
-    title: '第 4 步 · 卡装下部 2 个卡扣并装入 Ø700mm 圆环',
-    summary:
-      '在双竖杆中下部约 558 mm 高度对称卡装另 2 个旋转卡扣，向内夹持 Ø700 mm 圆环左右两侧，使圆环最高点与横杆底部净距约 500 mm。',
+    title: '装下部卡扣与红圆环',
+    summary: '在竖杆中下部对称卡好另 2 个卡扣，再夹上红圆环。',
     highlightParts: [6, 7],
     actions: [
-      '取剩余 2 个黑色旋转卡扣 C2，分别卡在左、右竖杆离地约 558 mm 处，使内侧夹环口相对并朝向门框中心。',
-      '将 Ø700 mm 圆环 R1 左右两侧对称按入两个 C2 卡扣的弹性夹口中（确保圆环中心高度约 558 mm）。',
-      '垂直立起圆环并复测：圆环最高点（约 908 mm）与顶部横杆底部（约 1408 mm）之间净距约为 500 mm，圆环底部离地约 208 mm。',
+      '把剩余 2 个卡扣（C2）对称卡在竖杆中下部，夹口朝向内侧。',
+      '把红圆环左右两侧对称按进两个夹口中。',
+      '立直圆环，微调卡扣高度，使圆环最高点距离顶部横杆约 50cm。',
     ],
-    tipTitle: '500mm 关键净距控制',
-    tip: '如现场需要精确校准 500 mm 净距，可用卷尺量取圆环上沿到横杆下沿的距离，上下轻滑上部卡扣 C1 或下部卡扣 C2 即可快速对齐。',
+    tipTitle: '间距调整',
+    tip: '上下轻滑上部或下部卡扣，即可快速把圆环与横杆间距调到约 50cm。',
     focusId: 'hoop-clip',
-    focusLabel: '查看下部万向卡扣夹持圆环特写',
+    focusLabel: '看圆环卡扣特写',
     durationMs: 2500,
     bodyMode: 'actions',
   },
   {
     index: 4,
-    title: '第 5 步 · 调节圆环角度（水平 / 垂直）与核验',
-    summary:
-      '利用左右卡扣内置的 360° 旋转结构，双手轻托 Ø700 mm 圆环同步翻转，按赛题要求在垂直穿环（0°）与水平穿环（90°）间快速切换。',
+    title: '调节圆环方向并复查',
+    summary: '双手轻托圆环即可在垂直与水平之间切换，最后检查稳固度。',
     highlightParts: [5, 6, 7],
     actions: [
-      '垂直模式（0°）：将 Ø700 mm 圆环转至与地面垂直、与门框共面，检查圆环最高点与横杆底部间距约 500 mm。',
-      '水平模式（90°）：双手轻扶圆环前后沿，绕左右卡扣中心轴平稳翻转 90° 至与地面平行，适用于机器人垂直升降穿环巡检。',
-      '整机复检：确认 4 个卡扣锁紧无滑移、双竖杆插紧于半圆底座、横杆水平稳固。',
+      '垂直状态：把圆环竖直立起，确认顶部距横杆约 50cm。',
+      '水平状态：双手轻扶圆环前后沿，平稳转 90° 与地面平行。',
+      '检查 4 个卡扣都卡紧不滑落、竖杆插牢在底座里。',
     ],
-    tipTitle: '现场姿态实时预览',
-    tip: '使用下方控制栏可直接一键切换圆环「垂直 / 水平」姿态、拖动 0°–90° 无级旋转、微调 500 mm 间距以及开关 3D 尺寸标尺。',
+    tipTitle: '角度预览',
+    tip: '可用下方控制条直接预览垂直/水平翻转效果。',
     focusId: 'hoop-clip',
-    focusLabel: '查看圆环翻转关节特写',
+    focusLabel: '看圆环旋转关节',
     durationMs: 2800,
     bodyMode: 'actions',
   },
@@ -1102,7 +1076,7 @@ function buildComplexInspectionScene(maxAnisotropy: number): BuiltKitScene {
 
   let lastGapBadgeMm = -1;
   let gapBadgeTex = trackTex(
-    createDimensionBadgeTexture('间距 500 mm', maxAnisotropy, true)
+    createDimensionBadgeTexture('间距约 50cm', maxAnisotropy, true)
   );
   const gapBadgeMat = trackMat(
     new THREE.SpriteMaterial({ map: gapBadgeTex, depthTest: false })
@@ -1126,7 +1100,7 @@ function buildComplexInspectionScene(maxAnisotropy: number): BuiltKitScene {
   dimensionsGroup.add(hoopDimLine);
 
   const hoopBadgeTex = trackTex(
-    createDimensionBadgeTexture('Ø700 mm 圆环', maxAnisotropy, false)
+    createDimensionBadgeTexture('红色圆环', maxAnisotropy, false)
   );
   const hoopBadgeSprite = new THREE.Sprite(
     trackMat(
@@ -1150,7 +1124,7 @@ function buildComplexInspectionScene(maxAnisotropy: number): BuiltKitScene {
   dimensionsGroup.add(new THREE.LineSegments(poleDimGeo, dimLineMat));
 
   const poleBadgeTex = trackTex(
-    createDimensionBadgeTexture('竖杆 ~1500 mm', maxAnisotropy, false)
+    createDimensionBadgeTexture('两节拼接竖杆', maxAnisotropy, false)
   );
   const poleBadgeSprite = new THREE.Sprite(
     trackMat(new THREE.SpriteMaterial({ map: poleBadgeTex, depthTest: false }))
@@ -1172,7 +1146,7 @@ function buildComplexInspectionScene(maxAnisotropy: number): BuiltKitScene {
   dimensionsGroup.add(new THREE.LineSegments(barDimGeo, dimLineMat));
 
   const barBadgeTex = trackTex(
-    createDimensionBadgeTexture('1m 横杆 (跨距~800mm)', maxAnisotropy, false)
+    createDimensionBadgeTexture('横杆（宽约 80cm）', maxAnisotropy, false)
   );
   const barBadgeSprite = new THREE.Sprite(
     trackMat(new THREE.SpriteMaterial({ map: barBadgeTex, depthTest: false }))
@@ -1204,11 +1178,11 @@ function buildComplexInspectionScene(maxAnisotropy: number): BuiltKitScene {
       z + 8
     );
 
-    const roundedMm = Math.round(clearanceMm);
-    if (roundedMm !== lastGapBadgeMm) {
-      lastGapBadgeMm = roundedMm;
+    const roundedCm = Math.round(clearanceMm / 10);
+    if (roundedCm !== lastGapBadgeMm) {
+      lastGapBadgeMm = roundedCm;
       const nextTex = createDimensionBadgeTexture(
-        `间距 ${roundedMm} mm`,
+        `间距约 ${roundedCm}cm`,
         maxAnisotropy,
         true
       );
@@ -1538,16 +1512,14 @@ export const complexInspectionKit: PropKitDefinition = {
   code: '组件 04',
   name: '复杂巡检道具',
   shortName: '复杂巡检道具',
-  subtitle: '1.5m 双拼接竖杆 · 1m 横杆与 Ø700mm 水平/垂直可调圆环',
-  deliveryMode: '标准体育器材',
-  material: 'PVC 标志杆 / 半圆配重底座 / 360°卡扣 / 敏捷环',
-  dimensions: '1000 × 700 × 1500 mm（环距横杆 500 mm）',
+  subtitle: '拧接竖杆、插稳底座，卡装横杆与红圆环',
+  deliveryMode: '快插拼装',
+  material: '标志杆与圆环',
+  dimensions: '门架与圆环',
   partCount: 10,
   stepCount: STEPS.length,
-  summary:
-    '用于复杂巡检障碍穿越的标准体育训练组合：2 根 1.5 m 两节拼接竖杆配半圆底座，顶部由 2 个卡扣固定 1 m 横杆（跨距约 800 mm），中部由 2 个旋转卡扣夹持 Ø700 mm 圆环。',
-  usageNote:
-    '圆环直径约 700 mm，最高点与横杆底部净距约 500 mm，支持水平 / 垂直角度自由调节；发货清单共 10 件器材。',
+  summary: '拧接两根竖杆插入底座，再用 4 个卡扣依次装好横杆与可翻转红圆环。',
+  usageNote: '卡扣免工具按压安装，圆环可随时切换垂直或水平方向。',
   defaultFrustumSize: 1920,
   explodedFrustumSize: 2360,
   defaultCamera: DEFAULT_CAMERA,

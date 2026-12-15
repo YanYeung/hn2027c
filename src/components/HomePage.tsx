@@ -21,8 +21,7 @@ type LayoutViewMode = 'isometric' | 'floorplan';
 interface FieldPlacementMeta {
   indexLabel: string;
   zoneName: string;
-  gridRange: string;
-  hardwareBrief: string;
+  assemblyBrief: string;
   /** Callout anchor in percentage of the 16:9 isometric showcase image */
   pinX: number;
   pinY: number;
@@ -32,32 +31,28 @@ const FIELD_PLACEMENTS: Record<string, FieldPlacementMeta> = {
   'precision-grid': {
     indexLabel: '01',
     zoneName: '农田作业区',
-    gridRange: 'C2–E4',
-    hardwareBrief: '300×300 mm 椴木九宫格盒',
+    assemblyBrief: '9 块木板免螺丝拼装',
     pinX: 49.5,
     pinY: 77,
   },
   'mobile-platform': {
     indexLabel: '02',
     zoneName: '河道港口区',
-    gridRange: 'F5–H7',
-    hardwareBrief: '1 m 黑色滑台 · 30×30 cm 降落板',
+    assemblyBrief: '接线贴板 · 插电即用',
     pinX: 54,
     pinY: 20,
   },
   'target-search': {
     indexLabel: '03',
     zoneName: '林地搜索区',
-    gridRange: 'F2–H4',
-    hardwareBrief: '三脚架 · 80 cm 白色方管与标靶卡',
+    assemblyBrief: '支三脚架 · 装横杆与卡片',
     pinX: 79.5,
     pinY: 36,
   },
   'complex-inspection': {
     indexLabel: '04',
     zoneName: '变电站巡检区',
-    gridRange: 'C5–E7',
-    hardwareBrief: '1.5 m 双竖杆门架 · Ø700 mm 红环',
+    assemblyBrief: '立双竖杆 · 卡横杆与圆环',
     pinX: 20.5,
     pinY: 29,
   },
@@ -103,20 +98,12 @@ export function HomePage({ onSelectKit }: HomePageProps) {
             >
               2027年数字素养提升实践活动
               <span className="mt-1 block text-workshop">
-                C类机器人场地布局与道具组装指南
+                C类机器人道具组装指南
               </span>
             </h1>
-            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[12.5px] text-ink-muted tabular-nums">
-              <span>赛场垫 5000 × 6000 mm</span>
-              <span className="text-line-strong" aria-hidden="true">
-                ·
-              </span>
-              <span>网格区 4000 × 4000 mm（10×10 格）</span>
-              <span className="text-line-strong" aria-hidden="true">
-                ·
-              </span>
-              <span>已收录 {PROP_KITS.length} 套竞赛道具</span>
-            </div>
+            <p className="mt-2.5 text-[13.5px] text-ink-muted">
+              共 {PROP_KITS.length} 套竞赛道具 · 跟着 3D 动画一步步完成组装
+            </p>
           </div>
 
           <div className="flex flex-1 items-center justify-start lg:justify-center">
@@ -129,7 +116,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
               onClick={scrollToCatalog}
               className="inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:border-workshop hover:text-workshop"
             >
-              <span>查看各道具组装指南</span>
+              <span>选择道具组装</span>
               <ArrowDown className="h-3.5 w-3.5 text-workshop" />
             </button>
           </div>
@@ -144,10 +131,10 @@ export function HomePage({ onSelectKit }: HomePageProps) {
         <div className="flex flex-col justify-between gap-3 pb-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-[20px] font-bold tracking-tight text-ink sm:text-[22px]">
-              赛场道具整体布局
+              赛场道具位置一览
             </h2>
             <p className="mt-1 text-[13.5px] text-ink-muted">
-              依据 C 类小学组场地平面规范重绘，点击图中道具标注或下方分区索引可直接进入对应 3D 组装指南
+              点击图中标注或下方道具名称，直接进入对应组装步骤
             </p>
           </div>
 
@@ -182,7 +169,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                尺寸平面图
+                平面布局图
               </button>
             </div>
 
@@ -233,10 +220,10 @@ export function HomePage({ onSelectKit }: HomePageProps) {
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-8 text-center text-ink-muted">
                   <div className="text-[15px] font-semibold text-ink">
-                    赛场道具整体立体布局展示图
+                    赛场道具立体布局图
                   </div>
-                  <div className="font-mono text-[12px] tabular-nums">
-                    4000 × 4000 mm 10×10 赛场网格 · 4 套竞赛道具全景布设
+                  <div className="text-[12.5px]">
+                    可在下方直接选择任意道具进入组装指南
                   </div>
                 </div>
               )}
@@ -289,18 +276,13 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                   })}
                 </div>
               )}
-
-              {/* Subtle bottom-left drawing legend */}
-              <div className="pointer-events-none absolute bottom-3 left-5 hidden font-mono text-[11px] text-ink-muted/90 tabular-nums md:block">
-                等轴测全景示意 · 基地一至基地四 · 中心 2400 × 2400 mm 四分区
-              </div>
             </div>
           ) : (
             <div className="relative flex flex-col items-center justify-center bg-surface px-4 py-6 sm:px-8 sm:py-8">
               {!planImgError ? (
                 <img
                   src={FLOORPLAN_IMAGE_PATH}
-                  alt="2027年第二十八届全国学生数字素养提升实践活动智能机器人项目C类小学组场地尺寸平面图"
+                  alt="赛场平面布局图"
                   referrerPolicy="no-referrer"
                   onError={() => setPlanImgError(true)}
                   onClick={() => setLightboxOpen(true)}
@@ -309,28 +291,13 @@ export function HomePage({ onSelectKit }: HomePageProps) {
               ) : (
                 <div className="flex h-80 w-full flex-col items-center justify-center gap-2 text-center text-ink-muted">
                   <div className="text-[15px] font-semibold text-ink">
-                    场地尺寸平面图
+                    赛场平面布局图
                   </div>
-                  <div className="font-mono text-[12px] tabular-nums">
-                    5000 × 6000 mm 总垫面 · 4000 × 4000 mm 网格区
+                  <div className="text-[12.5px]">
+                    可在下方直接选择任意道具进入组装指南
                   </div>
                 </div>
               )}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[12px] text-ink-muted tabular-nums">
-                <span>总垫尺寸 5000 × 6000 mm</span>
-                <span className="text-line-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span>赛场网格 400 × 10 = 4000 mm</span>
-                <span className="text-line-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span>中心区 2400 × 2400 mm</span>
-                <span className="text-line-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span>外圈边区 800 mm</span>
-              </div>
             </div>
           )}
 
@@ -355,17 +322,12 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11.5px] text-ink-muted tabular-nums">
-                      <span>
-                        <span className="font-semibold text-workshop">
-                          {meta?.indexLabel ?? `0${idx + 1}`}
-                        </span>
-                        <span className="mx-1.5 text-line-strong">·</span>
-                        <span>{meta?.zoneName ?? '赛场分区'}</span>
+                    <div className="flex items-center gap-1.5 font-mono text-[11.5px] text-ink-muted tabular-nums">
+                      <span className="font-semibold text-workshop">
+                        {meta?.indexLabel ?? `0${idx + 1}`}
                       </span>
-                      <span className="text-[11px] text-ink-muted/80">
-                        {meta?.gridRange}
-                      </span>
+                      <span className="text-line-strong">·</span>
+                      <span>{meta?.zoneName ?? '赛场道具'}</span>
                     </div>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       <span
@@ -387,7 +349,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                     </div>
                   </div>
                   <p className="mt-1 text-[12px] text-ink-muted">
-                    {meta?.hardwareBrief ?? kit.dimensions}
+                    {meta?.assemblyBrief ?? kit.subtitle}
                   </p>
                 </button>
               );
@@ -407,7 +369,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
               各道具组装指南
             </h2>
             <p className="mt-1 text-[13.5px] text-ink-muted">
-              选择具体道具进入 3D 交互工作台，查看零件清单、分步动画、关键尺寸与实操演示
+              点击任意道具进入 3D 引导，照着步骤一步步完成组装
             </p>
           </div>
           <span className="font-mono text-[12px] text-ink-muted tabular-nums">
@@ -418,7 +380,6 @@ export function HomePage({ onSelectKit }: HomePageProps) {
         {/* Balanced 2×2 Prop Guides Grid */}
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           {PROP_KITS.map((kit) => {
-            const meta = FIELD_PLACEMENTS[kit.id];
             return (
               <article
                 key={kit.id}
@@ -446,61 +407,28 @@ export function HomePage({ onSelectKit }: HomePageProps) {
 
                 {/* Card Body */}
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[12px] text-ink-muted tabular-nums">
+                  <div className="flex items-center gap-2 font-mono text-[12px] text-ink-muted tabular-nums">
                     <span className="font-semibold text-workshop">
                       {kit.code}
                     </span>
-                    {meta && (
-                      <>
-                        <span className="text-line-strong">·</span>
-                        <span>
-                          {meta.zoneName}（{meta.gridRange}）
-                        </span>
-                      </>
-                    )}
                     <span className="text-line-strong">·</span>
-                    <span>
-                      {kit.supportsWiringDiagram
-                        ? `${kit.partGroups.length} 项套件`
-                        : kit.supportsTargetSearchDemo
-                          ? `${kit.partGroups.length} 大组件`
-                          : kit.supportsComplexInspectionDemo
-                            ? `${kit.partCount} 件发货器材`
-                            : `${kit.partCount} 件零件`}
-                    </span>
-                    <span className="text-line-strong">·</span>
-                    <span>
-                      {kit.supportsWiringDiagram
-                        ? `${kit.stepCount} 步组装与接线`
-                        : kit.supportsTargetSearchDemo
-                          ? `${kit.stepCount} 步架设调试`
-                          : kit.supportsComplexInspectionDemo
-                            ? `${kit.stepCount} 步拼接调姿`
-                            : `${kit.stepCount} 步拼装`}
-                    </span>
+                    <span>共 {kit.stepCount} 步</span>
                   </div>
 
-                  <h3 className="mt-2.5 text-[21px] font-bold tracking-tight text-ink transition-colors group-hover:text-workshop">
+                  <h3 className="mt-2 text-[21px] font-bold tracking-tight text-ink transition-colors group-hover:text-workshop">
                     {kit.name}
                   </h3>
                   <p className="mt-1 flex-1 text-[13.5px] leading-relaxed text-ink-muted">
                     {kit.subtitle}
                   </p>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-                    <div className="space-y-0.5 text-[12px] text-ink-muted">
-                      <div className="font-mono text-ink tabular-nums">
-                        尺寸：{kit.dimensions}
-                      </div>
-                      <div>材质：{kit.material}</div>
-                    </div>
+                  <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4">
+                    <span className="text-[12.5px] text-ink-muted">
+                      3D 分步组装演示
+                    </span>
 
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-workshop px-4 py-2 text-[13px] font-medium text-white transition-colors group-hover:bg-workshop-dark">
-                      <span>
-                        {kit.supportsWiringDiagram
-                          ? '进入 3D 接线指南'
-                          : '进入 3D 组装指南'}
-                      </span>
+                      <span>开始组装</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
@@ -538,8 +466,8 @@ export function HomePage({ onSelectKit }: HomePageProps) {
               <div className="flex items-center gap-4">
                 <h3 className="text-[15px] font-bold text-ink">
                   {viewMode === 'isometric'
-                    ? '赛场道具整体立体布局图'
-                    : '赛场场地尺寸平面图（5000 × 6000 mm）'}
+                    ? '赛场道具立体布局图'
+                    : '赛场平面布局图'}
                 </h3>
                 <div className="inline-flex items-center rounded-lg border border-line bg-surface-soft p-0.5">
                   <button
@@ -562,7 +490,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
-                    尺寸平面图
+                    平面布局图
                   </button>
                 </div>
               </div>

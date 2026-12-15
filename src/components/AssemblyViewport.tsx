@@ -925,10 +925,10 @@ export const AssemblyViewport = forwardRef<
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-paper/95 p-6 text-center">
           <div className="max-w-sm rounded-lg border border-line bg-surface p-5 shadow-sm">
             <p className="text-[15px] font-semibold text-ink">
-              3D 视图上下文已暂停
+              3D 画面暂时中断
             </p>
             <p className="mt-1.5 text-[13px] text-ink-muted">
-              浏览器临时释放了图形资源，正在等待自动恢复，或可刷新页面重新加载视图。
+              正在尝试恢复，如未恢复请刷新页面。
             </p>
           </div>
         </div>

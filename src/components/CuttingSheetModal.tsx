@@ -44,10 +44,10 @@ export function CuttingSheetModal({
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div>
             <h2 className="text-[16px] font-bold text-ink">
-              板材编号对照图 · 3mm 椴木板排版
+              板材编号对照图
             </h2>
             <p className="mt-0.5 text-[12.5px] text-ink-muted">
-              点击板材上的任意零件轮廓，核对激光刻字编号与位置，也可直接跳转 3D 模型高亮定位。
+              点击图中任意木板，核对编号并在 3D 模型中查看安装位置。
             </p>
           </div>
           <button
@@ -158,9 +158,6 @@ export function CuttingSheetModal({
               <span className="text-[14px] font-semibold text-ink">
                 {activePart.name}
               </span>
-              <span className="font-mono text-[12px] text-ink-muted">
-                · {activePart.dimensionsText}
-              </span>
             </div>
             <p className="mt-0.5 text-[12.5px] text-ink-muted">
               {activePart.orientationHint}
@@ -176,7 +173,7 @@ export function CuttingSheetModal({
             className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-workshop px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-workshop-dark"
           >
             <Crosshair className="h-3.5 w-3.5" />
-            <span>在 3D 模型上高亮定位</span>
+            <span>在 3D 中定位</span>
           </button>
         </div>
       </div>

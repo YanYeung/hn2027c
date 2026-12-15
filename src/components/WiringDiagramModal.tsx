@@ -19,22 +19,22 @@ const VIEW_CONFIG: Record<
   }
 > = {
   full: {
-    label: '主控盒全景',
+    label: '主控盒总览',
     vb: [0, 0, 680, 440],
-    title: '主控盒全景接线总览',
-    desc: '点击上方特写标签，或直接点击图中的青绿色虚线热区，即可无损放大核对步进电机 4Pin 线序与 X- 限位开关 2Pin 插座极性。',
+    title: '主控盒接线总览',
+    desc: '点击上方按钮或图中虚线框，放大查看电机线和限位线的插法。',
   },
   motor: {
-    label: '特写：步进电机（红线朝上）',
+    label: '电机线（红线朝上）',
     vb: [118, 52, 345, 195],
-    title: '特写：X 轴步进电机 4Pin 接口（务必红线朝上）',
-    desc: '插头位于主控盒左上角银色散热片右侧。四根线自上而下必须依次为：1. 红（最上方，靠近复位键）→ 2. 蓝 → 3. 绿 → 4. 黑。',
+    title: '电机插口（红线朝最上方）',
+    desc: '在主控盒左上角银色散热片右侧：四根线从上到下必须是 红 → 蓝 → 绿 → 黑。',
   },
   endstop: {
-    label: '特写：X- 限位（红接白座）',
+    label: '限位线（红接白座）',
     vb: [392, 95, 285, 265],
-    title: '特写：X- 微动限位开关 2Pin 接口（红接白座，黑接黑座）',
-    desc: '在右侧 END STOPS 双列排针区定位最底行 X- 槽位：红色线必须对应内侧白色插座（信号端），黑色线对应外侧黑色插座（GND 端）。',
+    title: 'X- 限位插口（红接白座、黑接黑座）',
+    desc: '在右侧找到标着 X- 的那一行：红线插内侧白座，黑线插外侧黑座。',
   },
 };
 
@@ -102,10 +102,10 @@ export function WiringDiagramModal({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <div>
             <h2 className="text-[16px] font-bold text-ink">
-              主控盒高清俯视接线图解
+              主控盒高清接线图
             </h2>
             <p className="mt-0.5 text-[12.5px] text-ink-muted">
-              主控盒接口 · 步进电机 4Pin 与 X- 限位 2Pin 防呆线序对照
+              核对两根线的插口位置与颜色方向
             </p>
           </div>
 
@@ -701,7 +701,7 @@ export function WiringDiagramModal({
             <div className="flex items-start gap-2.5 rounded-lg border border-amber-ink/20 bg-amber-soft px-4 py-3 text-[12.5px] text-amber-ink">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                通电前请务必确认：步进电机 4Pin 插头在 X 轴且红线朝上（红/蓝/绿/黑），限位开关 2Pin 插头在 X- 且红接白座、黑接黑座，所有插头已垂直插紧。
+                通电前确认：电机线插在左上角且红线在最上方（红/蓝/绿/黑），限位线插在右侧 X- 且红接白座、黑接黑座，插头都已插紧。
               </span>
             </div>
           </div>

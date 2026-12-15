@@ -128,13 +128,13 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="600"
         >
           <text x="16" y="26">
-            尺寸 300 × 300 × 42 mm
+            免胶插接九宫格
           </text>
           <text x="272" y="26" fill="#586661" fontWeight="500">
             3×3 九宫格
           </text>
-          <text x="256" y="198" fill="#586661" fontWeight="500">
-            共 9 件板材
+          <text x="262" y="198" fill="#586661" fontWeight="500">
+            共 9 块木板
           </text>
         </g>
       </svg>
@@ -286,13 +286,13 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="600"
         >
           <text x="16" y="26">
-            80cm 20×20mm方管 · 离地 600–900 mm
+            三脚架 + 白色横杆
           </text>
           <text x="16" y="206" fill="#586661" fontWeight="500">
-            R/C 与 1-2-3 黑体标靶
+            可滑动标靶卡
           </text>
-          <text x="248" y="206" fill="#586661" fontWeight="500">
-            4 步架设与姿态演示
+          <text x="274" y="206" fill="#586661" fontWeight="500">
+            4 步轻松装好
           </text>
         </g>
       </svg>
@@ -357,7 +357,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="600"
           fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
         >
-          横杆 1000 mm（跨距 ~800 mm）
+          顶部横杆（宽约 80cm）
         </text>
 
         {/* 2. Right-side 1500mm (150px) total vertical pole height dimension */}
@@ -374,9 +374,9 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fill="#006d5b"
           fontSize="9.2"
           fontWeight="600"
-          fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
+          fontFamily="Noto Sans SC, sans-serif"
         >
-          竖杆 1500 mm
+          两节竖杆
         </text>
         <text
           x="260"
@@ -386,7 +386,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="500"
           fontFamily="Noto Sans SC, sans-serif"
         >
-          (75cm × 2 拼接)
+          （拧紧拼接）
         </text>
 
         {/* 3. Center 500mm (50px) clearance between crossbar bottom (y=53.4) and hoop top (y=103.4) */}
@@ -401,9 +401,9 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fill="#006d5b"
           fontSize="9.2"
           fontWeight="700"
-          fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
+          fontFamily="Noto Sans SC, sans-serif"
         >
-          500 mm
+          约 50cm
         </text>
 
         {/* === STRUCTURAL MODEL (Exact 1:10 scale) === */}
@@ -515,7 +515,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="600"
           fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
         >
-          Ø700 mm
+          红色圆环
         </text>
 
         {/* Lower 2 Black Hoop Swivel Clips (C2 — compact proportional 8.5×4.4px bridging pole to ring) */}
@@ -524,7 +524,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           <rect x="213" y="136.3" width="8.6" height="4.4" rx="1" />
         </g>
 
-        {/* Left-side subtle annotation for 360° swivel & bases */}
+        {/* Left-side subtle annotation for swivel clips & bases */}
         <g
           fontFamily="Noto Sans SC, PingFang SC, sans-serif"
           fontSize="8.5"
@@ -532,7 +532,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="500"
         >
           <text x="120" y="141" textAnchor="end">
-            360° 旋转卡扣
+            旋转卡扣
           </text>
           <line
             x1="123"
@@ -544,7 +544,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
             strokeOpacity="0.55"
           />
           <text x="120" y="191" textAnchor="end">
-            半圆配重底座
+            半圆底座
           </text>
           <line
             x1="123"
@@ -565,10 +565,10 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           fontWeight="500"
         >
           <text x="16" y="211">
-            圆环支持水平 / 垂直调节
+            圆环可竖直或水平翻转
           </text>
           <text x="344" y="211" textAnchor="end">
-            5 步拼接与调姿
+            5 步轻松装好
           </text>
         </g>
       </svg>
@@ -673,13 +673,13 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
         fontWeight="600"
       >
         <text x="16" y="26">
-          有效行程 1 米 · 同步带传动
+          滑台 + 主控盒接线
         </text>
         <text x="16" y="202" fill="#586661" fontWeight="500">
-          接线、贴板与通电运行
+          插线贴板即可运行
         </text>
-        <text x="246" y="202" fill="#586661" fontWeight="500">
-          5 步组装与接线
+        <text x="266" y="202" fill="#586661" fontWeight="500">
+          5 步轻松装好
         </text>
       </g>
     </svg>

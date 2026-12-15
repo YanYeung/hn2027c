@@ -63,10 +63,10 @@ export function PartProfileModal({
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div>
             <h2 className="text-[16px] font-bold text-ink">
-              单件轮廓对照 · <span className="font-mono text-workshop">{partMeta.id}</span> {partMeta.name}
+              零件形状对照 · <span className="font-mono text-workshop">{partMeta.id}</span> {partMeta.name}
             </h2>
-            <p className="mt-0.5 font-mono text-[12px] text-ink-muted tabular-nums">
-              展开外包尺寸：{width.toFixed(1)} × {height.toFixed(1)} mm · 厚度 3.0 mm
+            <p className="mt-0.5 text-[12.5px] text-ink-muted">
+              核对木板形状与安装方向
             </p>
           </div>
           <button
@@ -137,9 +137,6 @@ export function PartProfileModal({
               <span className="text-ink-muted">
                 所属分组：<strong className="font-semibold text-ink">{partMeta.groupName}</strong>
               </span>
-              <span className="font-mono text-ink-muted tabular-nums">
-                规格：{partMeta.dimensionsText}
-              </span>
             </div>
             <p className="text-ink-muted">{partMeta.description}</p>
             <p className="rounded bg-amber-soft px-3 py-2 text-[12.5px] text-amber-ink">
@@ -166,7 +163,7 @@ export function PartProfileModal({
             className="inline-flex items-center gap-1.5 rounded-md bg-workshop px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-workshop-dark"
           >
             <Crosshair className="h-3.5 w-3.5" />
-            <span>在 3D 模型上高亮定位</span>
+            <span>在 3D 中定位</span>
           </button>
         </div>
       </div>

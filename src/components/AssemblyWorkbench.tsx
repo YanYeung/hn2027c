@@ -580,9 +580,6 @@ export function AssemblyWorkbench({
     wiringDiagramView,
   ]);
 
-  const strokeRange = kit.strokeRangeMm ?? 240;
-  const strokeDisplayMm = Math.round(((motionPosition + 1) / 2) * strokeRange);
-
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-paper lg:h-[calc(100vh-4rem)] lg:flex-row lg:overflow-hidden">
       {/* Main 3D Viewport Stage */}
@@ -639,7 +636,7 @@ export function AssemblyWorkbench({
               className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-workshop/40 bg-surface px-3 py-1.5 text-[12.5px] font-medium text-workshop shadow-xs transition-colors hover:bg-workshop hover:text-white"
             >
               <Cable className="h-3.5 w-3.5" />
-              <span>高清接线图解</span>
+              <span>高清接线图</span>
             </button>
           )}
 
@@ -650,7 +647,7 @@ export function AssemblyWorkbench({
               className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-workshop/40 bg-surface px-3 py-1.5 text-[12.5px] font-medium text-workshop shadow-xs transition-colors hover:bg-workshop hover:text-white"
             >
               <PackageCheck className="h-3.5 w-3.5" />
-              <span>发货实物对照</span>
+              <span>配件实物图</span>
             </button>
           )}
 
@@ -661,7 +658,7 @@ export function AssemblyWorkbench({
               className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md bg-workshop px-3 py-1.5 text-[12.5px] font-medium text-white shadow-xs transition-colors hover:bg-workshop-dark"
             >
               <Compass className="h-3.5 w-3.5" />
-              <span>退出特写 · 返回全景</span>
+              <span>返回全景</span>
             </button>
           )}
         </div>
@@ -700,9 +697,6 @@ export function AssemblyWorkbench({
                   </span>
                   <span className="text-[13.5px] font-semibold text-ink">
                     {selectedPart.name}
-                  </span>
-                  <span className="font-mono text-[11.5px] text-ink-muted tabular-nums">
-                    · {selectedPart.dimensionsText}
                   </span>
                 </div>
                 <p className="mt-0.5 truncate text-[12px] text-ink-muted">
@@ -763,12 +757,12 @@ export function AssemblyWorkbench({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
                   <div className="flex items-center gap-2 text-[12px] font-semibold text-ink">
                     <SlidersHorizontal className="h-3.5 w-3.5 text-workshop" />
-                    <span>架空横杆高度 · 滑块滑动与 R/C、1-2-3 卡片姿态演示</span>
+                    <span>高度与卡片试调</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 rounded border border-line bg-bench px-2 py-0.5">
                       <span className="whitespace-nowrap text-[11px] text-ink-muted">
-                        离地高度
+                        高度
                       </span>
                       <input
                         type="range"
@@ -782,11 +776,11 @@ export function AssemblyWorkbench({
                             barHeightMm: Number(e.target.value),
                           }))
                         }
-                        aria-label="架空横杆离地高度（600至900毫米）"
+                        aria-label="横杆高度调节"
                         className="workshop-range w-20"
                       />
-                      <span className="w-[46px] text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
-                        {targetSearchState.barHeightMm} mm
+                      <span className="w-[42px] text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
+                        {Math.round(targetSearchState.barHeightMm / 10)} cm
                       </span>
                     </div>
 
@@ -800,7 +794,7 @@ export function AssemblyWorkbench({
                       }`}
                     >
                       <MoveHorizontal className="h-3 w-3" />
-                      <span>{isTargetAutoSlide ? '停止自动滑动' : '自动滑动'}</span>
+                      <span>{isTargetAutoSlide ? '停止滑动' : '自动滑动'}</span>
                     </button>
                     <button
                       type="button"
@@ -821,11 +815,11 @@ export function AssemblyWorkbench({
                 </div>
 
                 <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                  {/* Left Module M1 Controls (字母 R 行 / C 列) */}
+                  {/* Left Module M1 Controls */}
                   <div className="rounded-md border border-line bg-bench px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
-                        M1 字母卡滑块
+                      <span className="text-[11.5px] font-semibold text-workshop">
+                        左侧字母卡
                       </span>
                       <div className="inline-flex rounded border border-line bg-surface p-0.5">
                         {(
@@ -868,17 +862,14 @@ export function AssemblyWorkbench({
                             leftSlideMm: Number(e.target.value),
                           }));
                         }}
-                        aria-label="左侧字母卡滑块沿方管位置"
+                        aria-label="左侧字母卡位置"
                         className="workshop-range flex-1"
                       />
-                      <span className="w-[54px] shrink-0 text-right font-mono text-[11px] text-ink-muted tabular-nums">
-                        {Math.abs(targetSearchState.leftSlideMm)} mm
-                      </span>
                     </div>
 
                     <div className="mt-1.5 flex items-center justify-between gap-1.5">
                       <span className="text-[11px] text-ink-muted">
-                        字母卡（二选一）
+                        切换卡片
                       </span>
                       <div className="flex items-center gap-1.5">
                         {TARGET_LETTER_OPTIONS.map((sym) => (
@@ -891,24 +882,24 @@ export function AssemblyWorkbench({
                                 leftSymbol: sym,
                               }))
                             }
-                            className={`inline-flex h-5 items-center justify-center whitespace-nowrap rounded border px-2 font-mono text-[11px] font-bold transition-colors ${
+                            className={`inline-flex h-5 w-7 items-center justify-center whitespace-nowrap rounded border font-mono text-[11px] font-bold transition-colors ${
                               targetSearchState.leftSymbol === sym
                                 ? 'border-workshop bg-workshop text-white'
                                 : 'border-line bg-surface text-ink hover:border-workshop hover:text-workshop'
                             }`}
                           >
-                            {sym === 'R' ? 'R（行）' : 'C（列）'}
+                            {sym}
                           </button>
                         ))}
                       </div>
                     </div>
                   </div>
 
-                  {/* Right Module M2 Controls (数字 1 / 2 / 3) */}
+                  {/* Right Module M2 Controls */}
                   <div className="rounded-md border border-line bg-bench px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
-                        M2 数字卡滑块
+                      <span className="text-[11.5px] font-semibold text-workshop">
+                        右侧数字卡
                       </span>
                       <div className="inline-flex rounded border border-line bg-surface p-0.5">
                         {(
@@ -951,17 +942,14 @@ export function AssemblyWorkbench({
                             rightSlideMm: Number(e.target.value),
                           }));
                         }}
-                        aria-label="右侧数字卡滑块沿方管位置"
+                        aria-label="右侧数字卡位置"
                         className="workshop-range flex-1"
                       />
-                      <span className="w-[54px] shrink-0 text-right font-mono text-[11px] text-ink-muted tabular-nums">
-                        {targetSearchState.rightSlideMm} mm
-                      </span>
                     </div>
 
                     <div className="mt-1.5 flex items-center justify-between gap-1.5">
                       <span className="text-[11px] text-ink-muted">
-                        数字卡（三选一）
+                        切换卡片
                       </span>
                       <div className="flex items-center gap-1.5">
                         {TARGET_DIGIT_OPTIONS.map((sym) => (
@@ -990,7 +978,7 @@ export function AssemblyWorkbench({
               </div>
             )}
 
-          {/* Complex Inspection Interactive Hoop Angle / 500mm Clearance / Dimension Ruler Tray */}
+          {/* Complex Inspection Interactive Hoop Angle / Clearance Tray */}
           {kit.supportsComplexInspectionDemo &&
             dockOpen &&
             inspectionControlsOpen &&
@@ -1000,7 +988,7 @@ export function AssemblyWorkbench({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
                   <div className="flex items-center gap-2 text-[12px] font-semibold text-ink">
                     <SlidersHorizontal className="h-3.5 w-3.5 text-workshop" />
-                    <span>Ø700mm 圆环姿态（水平 / 垂直）与 500mm 净距调节</span>
+                    <span>圆环方向与间距试调</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
@@ -1018,7 +1006,7 @@ export function AssemblyWorkbench({
                       }`}
                     >
                       <Ruler className="h-3 w-3" />
-                      <span>尺寸标尺</span>
+                      <span>间距标尺</span>
                     </button>
 
                     <button
@@ -1046,23 +1034,23 @@ export function AssemblyWorkbench({
                       className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-line bg-surface-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-muted transition-colors hover:border-workshop hover:text-workshop"
                     >
                       <RotateCcw className="h-3 w-3" />
-                      <span>恢复标准</span>
+                      <span>恢复默认</span>
                     </button>
                   </div>
                 </div>
 
                 <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                  {/* Left: Hoop Angle Control (Vertical 0° / Tilted / Horizontal 90°) */}
+                  {/* Left: Hoop Angle Control */}
                   <div className="rounded-md border border-line bg-bench px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
-                        R1 圆环角度
+                      <span className="text-[11.5px] font-semibold text-workshop">
+                        圆环方向
                       </span>
                       <div className="inline-flex rounded border border-line bg-surface p-0.5">
                         {[
-                          { deg: 0, label: '垂直 0°' },
-                          { deg: 45, label: '45°' },
-                          { deg: 90, label: '水平 90°' },
+                          { deg: 0, label: '垂直' },
+                          { deg: 45, label: '斜向' },
+                          { deg: 90, label: '水平' },
                         ].map((preset) => (
                           <button
                             key={preset.deg}
@@ -1104,23 +1092,23 @@ export function AssemblyWorkbench({
                             hoopAngleBlendDeg: deg,
                           }));
                         }}
-                        aria-label="圆环水平与垂直角度调节（0至90度）"
+                        aria-label="圆环角度调节"
                         className="workshop-range flex-1"
                       />
-                      <span className="w-[46px] shrink-0 text-right font-mono text-[11px] font-semibold text-ink tabular-nums">
+                      <span className="w-[38px] shrink-0 text-right font-mono text-[11px] font-semibold text-ink tabular-nums">
                         {Math.round(complexInspectionState.hoopAngleBlendDeg)}°
                       </span>
                     </div>
                   </div>
 
-                  {/* Right: Hoop-to-Crossbar Vertical Clearance Control (Default 500mm) */}
+                  {/* Right: Hoop-to-Crossbar Clearance Control */}
                   <div className="rounded-md border border-line bg-bench px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11.5px] font-semibold text-workshop">
-                        环顶至横杆底部间距
+                      <span className="text-[11.5px] font-semibold text-workshop">
+                        圆环距横杆
                       </span>
-                      <span className="font-mono text-[11px] text-ink-muted tabular-nums">
-                        赛规标准约 500 mm
+                      <span className="text-[11px] text-ink-muted">
+                        建议约 50 cm
                       </span>
                     </div>
 
@@ -1137,11 +1125,11 @@ export function AssemblyWorkbench({
                             clearanceMm: Number(e.target.value),
                           }))
                         }
-                        aria-label="圆环最高点与横杆底部间距（400至560毫米）"
+                        aria-label="圆环距横杆间距调节"
                         className="workshop-range flex-1"
                       />
-                      <span className="w-[54px] shrink-0 text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
-                        {complexInspectionState.clearanceMm} mm
+                      <span className="w-[46px] shrink-0 text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
+                        {Math.round(complexInspectionState.clearanceMm / 10)} cm
                       </span>
                     </div>
                   </div>
@@ -1254,19 +1242,15 @@ export function AssemblyWorkbench({
                       setIsMotionDemo(false);
                       setMotionPosition(Number(e.target.value) / 100);
                     }}
-                    aria-label="手动调节滑台行程位置"
+                    aria-label="手动拖动滑台位置"
                     className="workshop-range flex-1"
                   />
-
-                  <span className="w-[62px] shrink-0 text-right font-mono text-[11px] text-ink-muted tabular-nums">
-                    {strokeDisplayMm} mm
-                  </span>
                 </div>
               ) : (
-                <div className="hidden flex-1 items-center justify-center font-mono text-[11.5px] text-ink-muted sm:flex">
+                <div className="hidden flex-1 items-center justify-center text-[12px] text-ink-muted sm:flex">
                   {exploded
-                    ? '当前为整机爆炸分解视图 · 点选零件可查看说明'
-                    : '拖拽旋转模型 · 滚轮缩放 · 点击下一步观看动画'}
+                    ? '分解视图 · 点击零件查看装法'
+                    : '拖拽旋转 · 滚轮缩放 · 点下一步看动画'}
                 </div>
               )}
 
@@ -1288,9 +1272,9 @@ export function AssemblyWorkbench({
                     title={
                       isDcPoweredOn
                         ? isMotionDemo
-                          ? '暂停通电往复运行'
-                          : '恢复通电往复运行'
-                        : '跳转到第 4 步插电并演示往复运行'
+                          ? '暂停运行演示'
+                          : '继续运行演示'
+                        : '跳到最后一步演示通电运行'
                     }
                     className={`inline-flex h-7 items-center gap-1 rounded border px-2 text-[11.5px] font-medium transition-colors ${
                       isMotionDemo
@@ -1300,7 +1284,7 @@ export function AssemblyWorkbench({
                   >
                     <MoveHorizontal className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">
-                      {isMotionDemo ? '往复中' : '通电运行'}
+                      {isMotionDemo ? '运行中' : '通电演示'}
                     </span>
                   </button>
                 )}
@@ -1316,7 +1300,7 @@ export function AssemblyWorkbench({
                       }
                       setTargetControlsOpen((prev) => !prev);
                     }}
-                    title="展开或收起滑块滑动与横竖姿态调试面板"
+                    title="展开或收起卡片试调"
                     className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded border px-2 text-[11.5px] font-medium transition-colors ${
                       targetControlsOpen &&
                       (stepIndex === 0 || stepIndex === kit.steps.length - 1)
@@ -1325,7 +1309,7 @@ export function AssemblyWorkbench({
                     }`}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">姿态调试</span>
+                    <span className="hidden sm:inline">调卡片</span>
                   </button>
                 )}
 
@@ -1340,7 +1324,7 @@ export function AssemblyWorkbench({
                       }
                       setInspectionControlsOpen((prev) => !prev);
                     }}
-                    title="展开或收起圆环角度与 500mm 间距调试面板"
+                    title="展开或收起圆环试调"
                     className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded border px-2 text-[11.5px] font-medium transition-colors ${
                       inspectionControlsOpen &&
                       (stepIndex === 0 || stepIndex === kit.steps.length - 1)
@@ -1349,7 +1333,7 @@ export function AssemblyWorkbench({
                     }`}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">圆环调姿</span>
+                    <span className="hidden sm:inline">调圆环</span>
                   </button>
                 )}
 
@@ -1436,12 +1420,10 @@ export function AssemblyWorkbench({
         <aside className="flex w-full shrink-0 flex-col border-t border-line bg-surface lg:h-full lg:w-[396px] lg:border-t-0 lg:border-l xl:w-[416px]">
           {/* Kit Identity Header */}
           <div className="border-b border-line px-5 py-4">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11.5px] text-ink-muted tabular-nums">
+            <div className="flex items-center gap-2 font-mono text-[11.5px] text-ink-muted tabular-nums">
               <span className="font-semibold text-workshop">{kit.code}</span>
               <span className="text-line-strong">·</span>
-              <span>{kit.deliveryMode}</span>
-              <span className="text-line-strong">·</span>
-              <span>{kit.dimensions}</span>
+              <span>共 {kit.steps.length} 步</span>
             </div>
             <h1 className="mt-1 text-[19px] font-bold tracking-tight text-ink">
               {kit.name}
@@ -1567,7 +1549,7 @@ export function AssemblyWorkbench({
                 {currentStep.highlightParts.length > 0 && (
                   <div>
                     <div className="text-[12px] font-medium text-ink-muted">
-                      本步涉及接口与部件（点击高亮定位）
+                      本步涉及零件（点击定位）
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {currentStep.highlightParts.map((pIdx) => {
@@ -1648,7 +1630,7 @@ export function AssemblyWorkbench({
                     className="flex w-full items-center justify-center gap-2 rounded-md bg-workshop px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-workshop-dark"
                   >
                     <Play className="h-4 w-4" />
-                    <span>演示 DC 插电通电与平台往复运行</span>
+                    <span>演示插电并自动运行</span>
                   </button>
                 )}
 
@@ -1665,7 +1647,7 @@ export function AssemblyWorkbench({
                   <Focus className="h-4 w-4" />
                   <span>
                     {focusId === currentStep.focusId
-                      ? '退出局部特写视图'
+                      ? '返回全景'
                       : currentStep.focusLabel}
                   </span>
                 </button>
@@ -1678,7 +1660,7 @@ export function AssemblyWorkbench({
                   className="flex w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:border-workshop hover:text-workshop"
                 >
                   <Cable className="h-4 w-4 text-workshop" />
-                  <span>打开主控盒高清俯视接线图</span>
+                  <span>查看高清接线图</span>
                 </button>
               )}
 
@@ -1689,7 +1671,7 @@ export function AssemblyWorkbench({
                   className="flex w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:border-workshop hover:text-workshop"
                 >
                   <PackageCheck className="h-4 w-4 text-workshop" />
-                  <span>查看 10 件发货清单实物照片</span>
+                  <span>查看配件实物照片</span>
                 </button>
               )}
             </div>
