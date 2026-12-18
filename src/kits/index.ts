@@ -1,14 +1,14 @@
+import { complexInspectionKit } from './complexInspectionKit';
 import { mobilePlatformKit } from './mobilePlatformKit';
 import { precisionGridKit } from './precisionGridKit';
+import { targetSearchKit } from './targetSearchKit';
 import type { PropKitDefinition, UpcomingKitSlot } from './types';
 
-/**
- * 道具配置注册表（客户定制版：安徽祺胜）
- * 仅展示精准作业与移动平台两个道具；其余道具模块保留在仓库中，随时可恢复。
- */
+// 安徽祺胜客户版
 export const PROP_KITS: PropKitDefinition[] = [
   precisionGridKit,
   mobilePlatformKit,
+  targetSearchKit,
 ];
 
 export const UPCOMING_KIT_SLOTS: UpcomingKitSlot[] = [];

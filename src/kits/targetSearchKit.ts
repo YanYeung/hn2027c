@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import headUrl from './qisheng/head.stl?url&inline';
+import sleeveUrl from './qisheng/sleeve.stl?url&inline';
+import plateUrl from './qisheng/plate.stl?url&inline';
 import type {
   BuiltKitScene,
   CameraPreset,
@@ -31,8 +35,17 @@ export const DEFAULT_TARGET_SEARCH_STATE: TargetSearchInteractiveState = {
 const BAR_LENGTH_MM = 800;
 const BAR_SIZE_MM = 20;
 const BAR_WALL_MM = 1.8;
-const ADAPTER_HEIGHT_MM = 14;
-const BAR_OFFSET_FROM_TRIPOD_TOP_MM = ADAPTER_HEIGHT_MM + BAR_SIZE_MM / 2; // 24 mm
+// 横杆固定头.STL: 24 mm socket below a 24 mm square head.
+const BAR_OFFSET_FROM_TRIPOD_TOP_MM = 36;
+const SLEEVE_HALF = 12;
+const PLATE_SIZE = 100;
+const PLATE_THICKNESS = 2;
+const MAGNET_RADIUS = 5;
+const SLEEVE_RECESS = 1;
+const PLATE_RECESS = 1.5;
+const DETACHED_GAP = 104;
+export const MAGNET_FOCUS = 'magnetic-mount';
+export const SLEEVE_SEATED_PROGRESS = 0.55;
 const LEG_LENGTH_MM = 550;
 const HUB_RADIUS_MM = 26;
 
@@ -57,71 +70,6 @@ function easeOutCubic(t: number): number {
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
-}
-
-/**
- * Procedural pale birch/basswood plywood grain texture for the rear face of 10x10cm target plates
- * matching the real-world laser-cut plywood photos.
- */
-function createPlywoodBackTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const img = ctx.createImageData(size, size);
-    let seed = 823;
-    const rand = () => {
-      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    const streak = Array.from({ length: 1024 }, () => rand() - 0.5);
-
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const idx = (y * size + x) * 4;
-        const u = (y / size) * Math.PI * 2;
-        const f =
-          x +
-          Math.sin(u + x * 0.018) * 3.5 +
-          Math.cos(2 * u + x * 0.045) * 1.4;
-        const nIdx = Math.max(0, Math.min(1023, Math.floor(f + 120)));
-        const grain =
-          streak[nIdx] * 14 +
-          Math.sin(f * 0.16 + Math.sin(u) * 2.5) * 3.5 +
-          Math.cos(f * 0.52) * 2 +
-          (rand() - 0.5) * 7;
-
-        img.data[idx] = Math.min(255, Math.max(0, 214 + grain));
-        img.data[idx + 1] = Math.min(255, Math.max(0, 198 + grain));
-        img.data[idx + 2] = Math.min(255, Math.max(0, 165 + grain));
-        img.data[idx + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    // Subtle laser-scored center mounting guide frame (matches photo)
-    ctx.strokeStyle = 'rgba(118, 78, 42, 0.32)';
-    ctx.lineWidth = 2;
-    const boxSize = size * 0.37;
-    ctx.strokeRect(
-      (size - boxSize) / 2,
-      (size - boxSize) / 2,
-      boxSize,
-      boxSize
-    );
-
-    // Subtle darkened laser-cut perimeter edge
-    ctx.strokeStyle = 'rgba(92, 62, 34, 0.38)';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(3, 3, size - 6, size - 6);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = Math.min(8, Math.max(1, maxAnisotropy));
-  return tex;
 }
 
 /**
@@ -229,168 +177,35 @@ function createHollowSquareTubeGeometry(): THREE.ExtrudeGeometry {
   return geom;
 }
 
-/**
- * Build the white 3D-printed 4-sided female dovetail sleeve geometry (exact match to CAD Fig 1 & Photo 2).
- * Cross-section lies in YZ (40x40mm outer, 20.6x20.6mm square bore, 4 trapezoidal dovetail channels),
- * extruded along X (length 44mm).
- */
-function createFourSidedDovetailSleeveGeometry(): THREE.ExtrudeGeometry {
-  const half = 20; // 40mm outer profile
-  const openHalf = 8.4; // outer mouth half-width = 16.8mm
-  const innerHalf = 11.4; // wider undercut half-width = 22.8mm
-  const depth = 6.2; // slot depth from outer wall
-  const floor = half - depth; // 13.8mm from center
+// Bundle these small meshes so buildScene stays synchronous and offline.
+function parsePart(dataUrl: string) {
+  const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), (c) => c.charCodeAt(0));
+  return new STLLoader().parse(bytes.buffer);
+}
 
-  // Build 4-sided perimeter clockwise starting from top-left corner (-20, +20)
-  const pts: [number, number][] = [
-    // Top face (+Y) with female dovetail groove
-    [-half, half],
-    [-openHalf, half],
-    [-innerHalf, floor],
-    [innerHalf, floor],
-    [openHalf, half],
-    [half, half],
-    // Right face (+Z in 2D X) with female dovetail groove
-    [half, openHalf],
-    [floor, innerHalf],
-    [floor, -innerHalf],
-    [half, -openHalf],
-    [half, -half],
-    // Bottom face (-Y) with female dovetail groove
-    [openHalf, -half],
-    [innerHalf, -floor],
-    [-innerHalf, -floor],
-    [-openHalf, -half],
-    [-half, -half],
-    // Left face (-Z in 2D X) with female dovetail groove
-    [-half, -openHalf],
-    [-floor, -innerHalf],
-    [-floor, innerHalf],
-    [-half, openHalf],
-  ];
-
-  const shape = new THREE.Shape();
-  shape.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) {
-    shape.lineTo(pts[i][0], pts[i][1]);
+function createPlateGeometry() {
+  // 目标搜索数字板.STL has its recessed back at z=2. Put it at local z=0
+  // and map the artwork only to the flat face at +2.
+  const plate = parsePart(plateUrl);
+  plate.translate(-PLATE_SIZE / 2, -PLATE_SIZE / 2, -PLATE_THICKNESS);
+  plate.rotateY(Math.PI);
+  const pos = plate.getAttribute('position');
+  const uv = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+  const body: number[] = [];
+  const front: number[] = [];
+  for (let i = 0; i < pos.count; i += 3) {
+    const isFront = plate.getAttribute('normal').getZ(i) > 0.99 &&
+      pos.getZ(i) > PLATE_THICKNESS - 0.01;
+    (isFront ? front : body).push(i, i + 1, i + 2);
+    for (let j = i; j < i + 3; j++) {
+      uv.setXY(j, pos.getX(j) / PLATE_SIZE + 0.5, pos.getY(j) / PLATE_SIZE + 0.5);
+    }
   }
-  shape.closePath();
-
-  // Center 20.6 x 20.6 mm square bore for the 20mm tube
-  const bore = 10.3;
-  const hole = new THREE.Path();
-  hole.moveTo(-bore, -bore);
-  hole.lineTo(bore, -bore);
-  hole.lineTo(bore, bore);
-  hole.lineTo(-bore, bore);
-  hole.closePath();
-  shape.holes.push(hole);
-
-  const lengthX = 44;
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth: lengthX,
-    bevelEnabled: true,
-    bevelThickness: 0.45,
-    bevelSize: 0.4,
-    bevelSegments: 2,
-  });
-
-  // Currently extruded along +Z (0..44), 2D X -> world X, 2D Y -> world Y.
-  // Rotate +90° around Y so extrusion runs along X (-22..+22), and 2D X maps cleanly to Z!
-  geom.translate(0, 0, -lengthX / 2);
-  geom.rotateY(Math.PI / 2);
-  return geom;
-}
-
-/**
- * Build the white 3D-printed male dovetail slider glued to the center back of each 100x100mm plywood plate.
- * Matches real photo 1 (flange with V-notch + trapezoidal raised dovetail block).
- */
-function createMaleDovetailGeometry(): {
-  flangeGeo: THREE.ExtrudeGeometry;
-  tongueGeo: THREE.ExtrudeGeometry;
-} {
-  // Base flange: 36 x 36 mm with chamfered corners and bottom triangular V-notch
-  const fw = 18;
-  const c = 1.6;
-  const flangeShape = new THREE.Shape();
-  flangeShape.moveTo(-fw + c, -fw);
-  flangeShape.lineTo(-2.6, -fw);
-  flangeShape.lineTo(0, -fw + 3.2); // V-notch alignment mark
-  flangeShape.lineTo(2.6, -fw);
-  flangeShape.lineTo(fw - c, -fw);
-  flangeShape.lineTo(fw, -fw + c);
-  flangeShape.lineTo(fw, fw - c);
-  flangeShape.lineTo(fw - c, fw);
-  flangeShape.lineTo(-fw + c, fw);
-  flangeShape.lineTo(-fw, fw - c);
-  flangeShape.lineTo(-fw, -fw + c);
-  flangeShape.closePath();
-
-  const flangeGeo = new THREE.ExtrudeGeometry(flangeShape, {
-    depth: 2.4,
-    bevelEnabled: true,
-    bevelThickness: 0.3,
-    bevelSize: 0.25,
-    bevelSegments: 2,
-  });
-
-  // Trapezoidal male dovetail tongue mating with female slot (extruded along X = 26mm)
-  const tongueShape = new THREE.Shape();
-  // Cross-section in YZ: narrow neck at Z=0 (half 7.9mm), wider tip at Z=-5.6mm (half 10.7mm)
-  tongueShape.moveTo(-7.9, 0);
-  tongueShape.lineTo(7.9, 0);
-  tongueShape.lineTo(10.7, 5.6);
-  tongueShape.lineTo(-10.7, 5.6);
-  tongueShape.closePath();
-
-  const tongueLen = 26;
-  const tongueGeo = new THREE.ExtrudeGeometry(tongueShape, {
-    depth: tongueLen,
-    bevelEnabled: true,
-    bevelThickness: 0.25,
-    bevelSize: 0.2,
-    bevelSegments: 2,
-  });
-  // Extrusion is along +Z -> center & align so tongue length runs along X, width along Y, protrusion along +Z
-  tongueGeo.translate(0, 0, -tongueLen / 2);
-  tongueGeo.rotateZ(Math.PI / 2);
-  tongueGeo.rotateY(Math.PI / 2);
-  // After rotateZ(+90°): original X -> +Y, original Y (0..5.6) -> -X.
-  // After rotateY(+90°): -X -> +Z! So protrusion (0..5.6) is now along +Z, width along Y, length along X!
-
-  return { flangeGeo, tongueGeo };
-}
-
-/**
- * Rounded rectangular white 1/4" adapter housing (64 x 26 x 14 mm) pre-installed on the 80cm bar.
- */
-function createAdapterBlockGeometry(): THREE.ExtrudeGeometry {
-  const hw = 32; // 64mm along X
-  const hd = 13; // 26mm along Z
-  const r = 2.4;
-  const shape = new THREE.Shape();
-  shape.moveTo(-hw + r, -hd);
-  shape.lineTo(hw - r, -hd);
-  shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
-  shape.lineTo(hw, hd - r);
-  shape.quadraticCurveTo(hw, hd, hw - r, hd);
-  shape.lineTo(-hw + r, hd);
-  shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
-  shape.lineTo(-hw, -hd + r);
-  shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
-
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth: ADAPTER_HEIGHT_MM - 0.8,
-    bevelEnabled: true,
-    bevelThickness: 0.4,
-    bevelSize: 0.4,
-    bevelSegments: 2,
-  });
-  // Extrude along +Z -> rotate -90° around X so depth goes upward along +Y (from 0 to 14)
-  geom.rotateX(-Math.PI / 2);
-  geom.translate(0, 0.4, 0);
-  return geom;
+  plate.setAttribute('uv', uv);
+  plate.setIndex([...body, ...front]);
+  plate.addGroup(0, body.length, 0);
+  plate.addGroup(body.length, front.length, 1);
+  return plate;
 }
 
 const PARTS_META: PropPartMeta[] = [
@@ -411,30 +226,30 @@ const PARTS_META: PropPartMeta[] = [
     name: '白色方管横杆',
     groupIndex: 1,
     groupName: '白色方管横杆',
-    description: '中间已预装螺纹底座，直接拧到三脚架顶部。',
-    orientationHint: '螺纹口朝下拧紧在三脚架顶部，横杆顺着地面虚线摆正。',
-    dimensionsText: '含预装螺纹座',
+    description: '横杆中央的固定头连接方管和三脚架。',
+    orientationHint: '固定头圆口朝下，横杆顺着地面虚线摆正。',
+    dimensionsText: '20 × 20 mm 方管',
     anchor: [0, 750, 0],
   },
   {
     index: 2,
     id: 'M1',
-    name: '左侧字母卡滑块（R / C）',
+    name: '左侧方套与字母卡（R / C）',
     groupIndex: 2,
-    groupName: '目标卡滑块与备用卡',
-    description: '白色滑块带字母卡（R 或 C），可直接套在横杆上滑动。',
-    orientationHint: '从横杆左侧套入，抽出卡片转 90° 插回可切换横竖方向。',
+    groupName: '磁吸方套与标靶卡',
+    description: '方套从横杆左端套入，字母卡背面的圆片吸在方套上。',
+    orientationHint: '竖放时吸在方套前面，字母朝前。',
     dimensionsText: '字母 R / C',
     anchor: [-210, 750, 24],
   },
   {
     index: 3,
     id: 'M2',
-    name: '右侧数字卡滑块（1 / 2 / 3）',
+    name: '右侧方套与数字卡（1 / 2 / 3）',
     groupIndex: 2,
-    groupName: '目标卡滑块与备用卡',
-    description: '白色滑块带数字卡（1、2 或 3），可直接套在横杆上滑动。',
-    orientationHint: '从横杆右侧套入，抽出卡片转 90° 插回可切换横竖方向。',
+    groupName: '磁吸方套与标靶卡',
+    description: '方套从横杆右端套入，数字卡背面的圆片吸在方套上。',
+    orientationHint: '平放时吸在方套顶面，数字朝上。',
     dimensionsText: '数字 1 / 2 / 3',
     anchor: [195, 774, 0],
   },
@@ -443,11 +258,11 @@ const PARTS_META: PropPartMeta[] = [
     id: 'M3',
     name: '备用目标卡（R / C、1 / 2 / 3）',
     groupIndex: 2,
-    groupName: '目标卡滑块与备用卡',
-    description: '全套共 5 张字母与数字卡片，需要时沿卡槽直接抽换。',
-    orientationHint: '沿滑块卡槽平推即可免工具更换。',
-    dimensionsText: '共 5 张卡片',
-    anchor: [285, 65, 165],
+    groupName: '磁吸方套与标靶卡',
+    description: '两张装在横杆上，另有三张备用。',
+    orientationHint: '扶稳方套，取下原卡，将新卡背面的圆片对准方套磁吸点。',
+    dimensionsText: '100 × 100 × 2 mm',
+    anchor: [330, 100, -130],
   },
 ];
 
@@ -463,14 +278,14 @@ const PART_GROUPS: PropPartGroup[] = [
     groupIndex: 1,
     name: '白色方管横杆',
     codes: 'B1 · 1 根',
-    description: '中间已装好螺纹接口，拧到三脚架顶部即可。',
+    description: '横杆长 80 cm，中间的固定头圆口朝下。',
     partIndices: [1],
   },
   {
     groupIndex: 2,
-    name: '目标卡滑块与备用卡',
+    name: '磁吸方套与标靶卡',
     codes: 'M1 / M2 / M3',
-    description: '2 个滑块和 5 张卡片（R/C、1/2/3），套上横杆即可滑动。',
+    description: '2 个四面磁吸方套，5 张标靶卡（R、C、1、2、3）。',
     partIndices: [2, 3, 4],
   },
 ];
@@ -479,11 +294,11 @@ const STEPS: PropStepDefinition[] = [
   {
     index: 0,
     title: '清点组件',
-    summary: '核对三脚架、白色横杆、2 个滑块以及 5 张字母数字卡片。',
+    summary: '核对三脚架、白色横杆、2 个磁吸方套和 5 张标靶卡。',
     highlightParts: [0, 1, 2, 3, 4],
     actions: [],
     tipTitle: '组装顺序',
-    tip: '先支好三脚架，再拧上横杆，最后套上卡片滑块。',
+    tip: '先支好三脚架、装好横杆，再从两端套入方套，吸上标靶卡。',
     durationMs: 1200,
     bodyMode: 'parts',
   },
@@ -499,41 +314,41 @@ const STEPS: PropStepDefinition[] = [
     tipTitle: '防倾倒提醒',
     tip: '先撑稳支腿再升高中轴，避免调高后歪斜或偏移。',
     focusId: 'tripod-head',
-    focusLabel: '看顶部螺口特写',
+    focusLabel: '看三脚架顶部',
     durationMs: 2200,
     bodyMode: 'actions',
   },
   {
     index: 2,
-    title: '拧上白色横杆',
-    summary: '把横杆中间的螺纹口拧紧在三脚架顶部并摆正。',
+    title: '装上白色横杆',
+    summary: '把横杆中央的固定头套在三脚架顶部。',
     highlightParts: [1],
     actions: [
-      '将横杆中段底部的螺纹孔对准三脚架顶部螺柱，顺时针拧紧。',
+      '将固定头的圆口对准三脚架顶部，竖直放下横杆。',
       '微调横杆方向，让横杆顺着地面虚线摆正、保持水平。',
     ],
-    tipTitle: '对正再拧',
-    tip: '先对齐螺纹再轻轻旋入，不要斜着硬拧；点底部「顶视」可检查是否对齐虚线。',
+    tipTitle: '检查横杆位置',
+    tip: '确认固定头已坐稳，点「顶视」检查横杆是否与地面虚线对齐。',
     focusId: 'adapter-mount',
-    focusLabel: '看螺纹接口特写',
+    focusLabel: '看横杆固定头',
     durationMs: 2400,
     bodyMode: 'actions',
   },
   {
     index: 3,
-    title: '套入卡片滑块并调方向',
-    summary: '从横杆两端套入两个滑块，按需换卡并调好横竖方向。',
+    title: '套入方套，吸上标靶卡',
+    summary: '方套沿方管滑动，标靶卡靠背面的圆片吸在方套上。',
     highlightParts: [2, 3, 4],
     actions: [
-      '从横杆左右两端分别套入字母卡滑块（M1）和数字卡滑块（M2）。',
-      '左右滑动调好位置，避开中间转接座。',
-      '换卡或切换横竖方向时，沿白色卡槽抽出卡片，转 90° 或换卡后推回即可。',
+      '将两个方套的方孔分别对准横杆两端，套入后滑到所需位置。',
+      '将卡背的圆片对准方套上的磁吸点，左边吸字母卡，右边吸数字卡。',
+      '竖放时吸在前面，平放时吸在顶面。换卡或换方向时，扶住方套，先取下卡片再吸上。',
     ],
-    tipTitle: '实时试调',
-    tip: '可用下方控制条直接试调高度、滑块位置、横竖方向和卡片内容。',
-    focusId: 'dovetail-module',
-    focusLabel: '看滑块卡槽特写',
-    durationMs: 2600,
+    tipTitle: '看清磁吸位置',
+    tip: '点「看磁吸特写」查看卡背和方套上的两个圆片，再点播放看它们贴合。',
+    focusId: MAGNET_FOCUS,
+    focusLabel: '看磁吸特写',
+    durationMs: 3600,
     bodyMode: 'actions',
   },
 ];
@@ -541,9 +356,9 @@ const STEPS: PropStepDefinition[] = [
 const DEFAULT_CAMERA: CameraPreset = {
   id: 'default',
   label: '整机等轴视角',
-  target: [15, 420, 0],
+  target: [15, 495, 0],
   offset: [760, 380, 900],
-  zoom: 1.06,
+  zoom: 1,
 };
 
 const TOP_CAMERA: CameraPreset = {
@@ -557,7 +372,7 @@ const TOP_CAMERA: CameraPreset = {
 const FOCUS_VIEWS: Record<string, CameraPreset> = {
   'tripod-head': {
     id: 'tripod-head',
-    label: '三脚架 1/4" 云台接口特写',
+    label: '三脚架顶部特写',
     target: [0, 720, 0],
     offset: [200, 105, 230],
     zoom: 1.05,
@@ -565,19 +380,18 @@ const FOCUS_VIEWS: Record<string, CameraPreset> = {
   },
   'adapter-mount': {
     id: 'adapter-mount',
-    label: '方管预装 1/4" 转接模块特写',
+    label: '横杆固定头特写',
     target: [0, 738, 0],
     offset: [205, 55, 240],
     zoom: 1.05,
     frustumScale: 0.26,
   },
-  'dovetail-module': {
-    id: 'dovetail-module',
-    label: '白色燕尾滑块与标靶配合特写',
-    target: [-210, 756, 12],
-    offset: [-185, 95, 220],
-    zoom: 1.02,
-    frustumScale: 0.26,
+  [MAGNET_FOCUS]: {
+    id: MAGNET_FOCUS,
+    label: '方套与标靶卡磁吸特写',
+    target: [-210, 750, DETACHED_GAP / 2],
+    offset: [-210, 110, 135],
+    frustumScale: 0.17,
   },
 };
 
@@ -625,7 +439,6 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
   };
 
   // Shared procedural textures
-  const plywoodBackTex = trackTex(createPlywoodBackTexture(maxAnisotropy));
   const shadowTex = trackTex(createTripodShadowTexture());
 
   // Cached procedural face textures for all selectable letters and digits
@@ -713,7 +526,7 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
   root.add(centerRing);
 
   // =========================================================================
-  // COMPONENT 0 (T1): 落地伸缩三脚架 (Articulated legs, spreader, column, 1/4" stud)
+  // COMPONENT 0 (T1): 落地伸缩三脚架
   // =========================================================================
   const tripodGroup = new THREE.Group();
   root.add(tripodGroup);
@@ -890,7 +703,7 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
     spreaderStrutMeshes.push(strut);
   });
 
-  // Extendable Center Column + 1/4"-20 Mounting Head (origin at top rubber pad y = 0 in local space)
+  // Extendable center column and mounting head (origin at top rubber pad y = 0 in local space)
   const centerColumnGroup = new THREE.Group();
   tripodGroup.add(centerColumnGroup);
 
@@ -937,38 +750,20 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
   mountPad.position.y = -0.7;
   centerColumnGroup.add(mountPad);
 
-  // Stainless steel 1/4"-20 male threaded stud (protrudes from y = 0 to y = +10.5mm)
-  const studCore = registerInteractive(
-    new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(3.15, 3.15, 10.5, 20)),
-      tripodSteelMat
-    ),
+  // Illustrative tripod spigot inside the Ø18 socket. No tripod STL was supplied.
+  const spigot = registerInteractive(
+    new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(9, 9, 24, 40)), tripodSteelMat),
     0
   );
-  studCore.position.y = 5.25;
-  centerColumnGroup.add(studCore);
+  spigot.position.y = 12;
+  centerColumnGroup.add(spigot);
 
-  // Machined thread ridges along the 1/4" stud
-  const threadRingGeo = trackGeo(new THREE.TorusGeometry(3.25, 0.36, 8, 20));
-  for (let i = 0; i < 6; i++) {
-    const ring = registerInteractive(
-      new THREE.Mesh(threadRingGeo, tripodSteelMat),
-      0
-    );
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 1.8 + i * 1.45;
-    centerColumnGroup.add(ring);
-  }
-
-  // =========================================================================
-  // COMPONENT 1 (B1): 80cm 白色 20×20mm 方管横梁（含预装 1/4" 转接模块）
-  // Local origin at bottom center of 1/4" adapter block (seats flush at y = TRIPOD_TOP_Y_MM = 1150)
-  // =========================================================================
+  // B1: 800 mm tube and 横杆固定头.STL with its socket facing down.
   const barAssemblyGroup = new THREE.Group();
   root.add(barAssemblyGroup);
 
   const whiteTubeMat = createPartMat(1, {
-    color: 0xf8faf8,
+    color: 0xe7edec,
     roughness: 0.28,
     metalness: 0.0,
   });
@@ -977,26 +772,9 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
     roughness: 0.56,
     metalness: 0.04,
   });
-  const blackScrewMat = createPartMat(1, {
-    color: 0x1c2023,
-    roughness: 0.38,
-    metalness: 0.72,
-  });
-  const brassNutMat = createPartMat(1, {
-    color: 0xd4a441,
-    roughness: 0.24,
-    metalness: 0.9,
-  });
-  const darkThreadBoreMat = createPartMat(1, {
-    color: 0x3b2f15,
-    roughness: 0.75,
-    metalness: 0.4,
-  });
-
-  // Hollow 800mm x 20mm x 20mm square tube (center at local y = ADAPTER_HEIGHT_MM + 10 = 24)
   const tubeGeo = trackGeo(createHollowSquareTubeGeometry());
   const tubeMesh = registerInteractive(new THREE.Mesh(tubeGeo, whiteTubeMat), 1);
-  tubeMesh.position.y = ADAPTER_HEIGHT_MM + BAR_SIZE_MM / 2;
+  tubeMesh.position.y = BAR_OFFSET_FROM_TRIPOD_TOP_MM;
   barAssemblyGroup.add(tubeMesh);
 
   const tubeEdges = new THREE.LineSegments(
@@ -1005,8 +783,9 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
   );
   tubeMesh.add(tubeEdges);
 
-  // Pre-installed white rectangular 1/4" adapter block (local y = 0 .. 14)
-  const adapterGeo = trackGeo(createAdapterBlockGeometry());
+  const adapterGeo = trackGeo(parsePart(headUrl));
+  adapterGeo.translate(-12, -12, -48);
+  adapterGeo.rotateX(Math.PI / 2);
   const adapterMesh = registerInteractive(
     new THREE.Mesh(adapterGeo, adapterWhiteMat),
     1
@@ -1019,337 +798,91 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
   );
   adapterMesh.add(adapterEdges);
 
-  // Brass 1/4"-20 heat-set threaded insert centered at bottom of adapter block (matches real photo 3)
-  const brassCollar = registerInteractive(
-    new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(5.6, 5.6, 10, 24)),
-      brassNutMat
-    ),
-    1
-  );
-  brassCollar.position.y = 4.9;
-  barAssemblyGroup.add(brassCollar);
+  // 目标搜索.STL: rotate the 20 × 20 through-bore from Y onto the bar's X axis.
+  const sleeveGeo = trackGeo(parsePart(sleeveUrl));
+  sleeveGeo.translate(-SLEEVE_HALF, -SLEEVE_HALF, -SLEEVE_HALF);
+  sleeveGeo.rotateZ(-Math.PI / 2);
+  const sleeveEdges = trackGeo(new THREE.EdgesGeometry(sleeveGeo, 28));
+  const plateGeo = trackGeo(createPlateGeometry());
+  const plateEdges = trackGeo(new THREE.EdgesGeometry(plateGeo, 28));
+  const makeDisc = (depth: number) =>
+    trackGeo(new THREE.CylinderGeometry(MAGNET_RADIUS, MAGNET_RADIUS, depth, 48));
+  const sleeveDisc = makeDisc(SLEEVE_RECESS);
+  const plateDisc = makeDisc(PLATE_RECESS);
+  const magnetMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x576877, metalness: 0.48, roughness: 0.32,
+  }));
 
-  const brassRim = registerInteractive(
-    new THREE.Mesh(
-      trackGeo(new THREE.TorusGeometry(4.4, 1.15, 10, 24)),
-      brassNutMat
-    ),
-    1
-  );
-  brassRim.rotation.x = Math.PI / 2;
-  brassRim.position.y = 0.25;
-  barAssemblyGroup.add(brassRim);
-
-  const brassInnerBore = registerInteractive(
-    new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(3.2, 3.2, 10.6, 18)),
-      darkThreadBoreMat
-    ),
-    1
-  );
-  brassInnerBore.position.y = 5.1;
-  barAssemblyGroup.add(brassInnerBore);
-
-  // Two black socket-head mounting screws flanking the brass insert at x = ±21 mm
-  const screwHeadGeo = trackGeo(new THREE.CylinderGeometry(3.2, 3.2, 2.2, 16));
-  const screwRecessGeo = trackGeo(new THREE.CylinderGeometry(4.1, 4.1, 1.2, 16));
-  [-21, 21].forEach((sx) => {
-    const recess = registerInteractive(
-      new THREE.Mesh(screwRecessGeo, adapterWhiteMat),
-      1
-    );
-    recess.position.set(sx, 0.5, 0);
-    barAssemblyGroup.add(recess);
-
-    const screw = registerInteractive(
-      new THREE.Mesh(screwHeadGeo, blackScrewMat),
-      1
-    );
-    screw.position.set(sx, 0.9, 0);
-    barAssemblyGroup.add(screw);
-  });
-
-  // =========================================================================
-  // HELPER: Build combined Target Slider Module (M1 / M2)
-  // Combines white 3D-printed 4-sided dovetail sleeve + 100x100mm basswood board
-  // with pre-glued white male dovetail slider on the back.
-  // =========================================================================
-  const sleeveGeo = trackGeo(createFourSidedDovetailSleeveGeometry());
-  const { flangeGeo, tongueGeo } = createMaleDovetailGeometry();
-  trackGeo(flangeGeo);
-  trackGeo(tongueGeo);
-
-  const boardBoxGeo = trackGeo(new THREE.BoxGeometry(100, 100, 3));
-  const sleeveLockHoleGeo = trackGeo(
-    new THREE.CylinderGeometry(2.6, 2.6, 2.4, 16)
-  );
-  const sleeveEndStopGeo = trackGeo(new THREE.BoxGeometry(2.4, 18, 5.2));
-
-  interface BuiltTargetSliderModule {
-    group: THREE.Group;
-    platePivot: THREE.Group;
-    plateHolder: THREE.Group;
-    frontFaceMat: THREE.MeshStandardMaterial;
-    currentSymbol: string;
-    setSymbol: (sym: string) => void;
-    applyOrientationBlend: (blend: number, explodePull?: number) => void;
+  // Mounted and spare cards share the same recessed back and flush insert.
+  function makeCard(partIndex: number, symbol: string) {
+    const group = new THREE.Group();
+    const back = createPartMat(partIndex, { color: 0xe9efef, roughness: 0.68 });
+    const face = createPartMat(partIndex, { map: getSymbolTexture(symbol), roughness: 0.62 });
+    group.add(registerInteractive(new THREE.Mesh(plateGeo, [back, face]), partIndex));
+    group.add(new THREE.LineSegments(plateEdges, subtleEdgeMat));
+    const disc = registerInteractive(new THREE.Mesh(plateDisc, magnetMat), partIndex);
+    disc.rotation.x = Math.PI / 2;
+    disc.position.z = PLATE_RECESS / 2;
+    group.add(disc);
+    return { group, face };
   }
 
-  function buildTargetSliderModule(
-    partIndex: number,
-    initialSymbol: string
-  ): BuiltTargetSliderModule {
-    const moduleGroup = new THREE.Group();
-    root.add(moduleGroup);
+  function buildTargetModule(partIndex: number, symbol: string) {
+    const group = new THREE.Group();
+    root.add(group);
+    const shell = createPartMat(partIndex, { color: 0xf2f4f1, roughness: 0.52 });
+    group.add(registerInteractive(new THREE.Mesh(sleeveGeo, shell), partIndex));
+    group.add(new THREE.LineSegments(sleeveEdges, subtleEdgeMat));
+    for (let i = 0; i < 4; i++) {
+      const disc = registerInteractive(new THREE.Mesh(sleeveDisc, magnetMat), partIndex);
+      disc.rotation.x = i * Math.PI / 2;
+      disc.position.set(0, SLEEVE_HALF - SLEEVE_RECESS / 2, 0).applyEuler(disc.rotation);
+      group.add(disc);
+    }
 
-    const sleeveWhiteMat = createPartMat(partIndex, {
-      color: 0xf2f4f1,
-      roughness: 0.52,
-      metalness: 0.03,
-    });
-    const holeDarkMat = createPartMat(partIndex, {
-      color: 0x3b4441,
-      roughness: 0.85,
-      metalness: 0.1,
-    });
-    const woodEdgeMat = createPartMat(partIndex, {
-      color: 0x6f4726,
-      roughness: 0.92,
-      metalness: 0.02,
-    });
-    const woodBackMat = createPartMat(partIndex, {
-      map: plywoodBackTex,
-      roughness: 0.84,
-      metalness: 0.02,
-    });
-    const frontFaceMat = createPartMat(partIndex, {
-      map: getSymbolTexture(initialSymbol),
-      roughness: 0.62,
-      metalness: 0.02,
-    });
+    const pivot = new THREE.Group();
+    const card = makeCard(partIndex, symbol);
+    pivot.add(card.group);
+    group.add(pivot);
 
-    // 1. White 3D-printed 4-sided dovetail sleeve centered on the 20mm square tube
-    const sleeveMesh = registerInteractive(
-      new THREE.Mesh(sleeveGeo, sleeveWhiteMat),
-      partIndex
-    );
-    moduleGroup.add(sleeveMesh);
-
-    const sleeveEdges = new THREE.LineSegments(
-      trackGeo(new THREE.EdgesGeometry(sleeveGeo, 24)),
-      subtleEdgeMat
-    );
-    sleeveMesh.add(sleeveEdges);
-
-    // Top positioning screw bore (matching CAD Fig 1 & Real Photo 2)
-    const lockHole = registerInteractive(
-      new THREE.Mesh(sleeveLockHoleGeo, holeDarkMat),
-      partIndex
-    );
-    lockHole.position.set(0, 13.2, 0);
-    moduleGroup.add(lockHole);
-
-    // Subtle stop wall at -X end of front & top dovetail slots
-    const frontStop = registerInteractive(
-      new THREE.Mesh(sleeveEndStopGeo, sleeveWhiteMat),
-      partIndex
-    );
-    frontStop.position.set(-20.4, 0, 16.5);
-    moduleGroup.add(frontStop);
-
-    const topStop = registerInteractive(
-      new THREE.Mesh(sleeveEndStopGeo, sleeveWhiteMat),
-      partIndex
-    );
-    topStop.rotation.x = Math.PI / 2;
-    topStop.position.set(-20.4, 16.5, 0);
-    moduleGroup.add(topStop);
-
-    // 2. Pivot + Holder for the 100x100mm Basswood Target Board with pre-glued male dovetail
-    // Pivot sits at (0, 0, 0) = center of 20mm bar inside the sleeve.
-    // At rotation.x = 0 -> seated in +Z (vertical front face).
-    // At rotation.x = -Math.PI/2 -> seated in +Y (horizontal top face, symbol upright facing +Y).
-    const platePivot = new THREE.Group();
-    moduleGroup.add(platePivot);
-
-    const plateHolder = new THREE.Group();
-    platePivot.add(plateHolder);
-
-    // Build target board positioned in +Z local slot coordinates:
-    // Male dovetail tongue runs from z = 14.2mm (slot floor) to z = 19.8mm (sleeve outer face)
-    // White flange runs from z = 19.8mm to z = 22.2mm
-    // 100x100x3mm basswood plywood board sits from z = 22.2mm to z = 25.2mm (center z = 23.7mm)
-    const tongueMesh = registerInteractive(
-      new THREE.Mesh(tongueGeo, sleeveWhiteMat),
-      partIndex
-    );
-    // tongueGeo protrudes from z = 0 (narrow neck) to z = +5.6 (wider undercut tip).
-    // Rotate 180° around Y so wider undercut sits INSIDE the sleeve at z = 14.3 and neck meets flange at z = 19.9!
-    tongueMesh.rotation.y = Math.PI;
-    tongueMesh.position.set(0, 0, 19.9);
-    plateHolder.add(tongueMesh);
-
-    const flangeMesh = registerInteractive(
-      new THREE.Mesh(flangeGeo, sleeveWhiteMat),
-      partIndex
-    );
-    flangeMesh.position.set(0, 0, 19.8);
-    plateHolder.add(flangeMesh);
-
-    const flangeEdges = new THREE.LineSegments(
-      trackGeo(new THREE.EdgesGeometry(flangeGeo, 28)),
-      subtleEdgeMat
-    );
-    flangeMesh.add(flangeEdges);
-
-    // 100x100x3mm laser-cut plywood board:
-    // BoxGeometry material order: [+X, -X, +Y, -Y, +Z (front face), -Z (plywood back face)]
-    const boardMesh = registerInteractive(
-      new THREE.Mesh(boardBoxGeo, [
-        woodEdgeMat,
-        woodEdgeMat,
-        woodEdgeMat,
-        woodEdgeMat,
-        frontFaceMat,
-        woodBackMat,
-      ]),
-      partIndex
-    );
-    boardMesh.position.set(0, 0, 23.7);
-    plateHolder.add(boardMesh);
-
-    let currentSymbol = initialSymbol;
-    const setSymbol = (sym: string) => {
-      if (sym === currentSymbol) return;
-      currentSymbol = sym;
-      frontFaceMat.map = getSymbolTexture(sym);
-      frontFaceMat.needsUpdate = true;
-    };
-
-    const applyOrientationBlend = (blend: number, explodePull = 0) => {
-      const b = clamp01(blend);
-      // 3-stage realistic dovetail slide-out -> 90° orbit -> slide-in kinematics!
-      // Stage 1 (0 -> 0.30): slide out along +X by 42mm
-      // Stage 2 (0.30 -> 0.70): rotate -90° around X from front (+Z) to top (+Y) while cleared
-      // Stage 3 (0.70 -> 1.00): slide back along -X into top dovetail slot
-      let slideX = 0;
-      if (b < 0.3) {
-        slideX = smoothWindow(b, 0, 0.3) * 42;
-      } else if (b <= 0.7) {
-        slideX = 42;
-      } else {
-        slideX = (1 - smoothWindow(b, 0.7, 1.0)) * 42;
-      }
-      const orbitT = smoothWindow(b, 0.28, 0.72);
-      platePivot.rotation.x = -orbitT * (Math.PI / 2);
-      plateHolder.position.set(slideX + explodePull, 0, 0);
-    };
+    function positionCard(blend: number, separation = 0) {
+      // Lift clear of the sleeve corners before turning, then seat normal to the new face.
+      const lift = smoothWindow(blend, 0, 0.28) - smoothWindow(blend, 0.72, 1);
+      pivot.rotation.x = -smoothWindow(blend, 0.28, 0.72) * Math.PI / 2;
+      card.group.position.z = SLEEVE_HALF + separation + 40 * lift;
+      // Reveal the rear insert, then straighten before contact.
+      card.group.rotation.y = smoothWindow(separation, PLATE_SIZE / 2, DETACHED_GAP) * Math.PI / 2;
+    }
 
     return {
-      group: moduleGroup,
-      platePivot,
-      plateHolder,
-      frontFaceMat,
-      currentSymbol,
-      setSymbol,
-      applyOrientationBlend,
+      group,
+      plate: card.group,
+      positionCard,
+      setSymbol(next: string) {
+        if (next === symbol) return;
+        symbol = next;
+        card.face.map = getSymbolTexture(next);
+      },
     };
   }
 
-  const leftModule = buildTargetSliderModule(
-    2,
-    DEFAULT_TARGET_SEARCH_STATE.leftSymbol
-  );
-  const rightModule = buildTargetSliderModule(
-    3,
-    DEFAULT_TARGET_SEARCH_STATE.rightSymbol
-  );
+  const leftModule = buildTargetModule(2, DEFAULT_TARGET_SEARCH_STATE.leftSymbol);
+  const rightModule = buildTargetModule(3, DEFAULT_TARGET_SEARCH_STATE.rightSymbol);
 
-  // =========================================================================
-  // COMPONENT 4 (M3): 备用可替换标靶板组 (4 interchangeable 100x100mm plywood cards)
-  // Placed neatly beside the tripod base on the bench floor
-  // =========================================================================
   const sparePlatesGroup = new THREE.Group();
   root.add(sparePlatesGroup);
-
-  const spareWoodEdgeMat = createPartMat(4, {
-    color: 0x6f4726,
-    roughness: 0.92,
-    metalness: 0.02,
-  });
-  const spareWoodBackMat = createPartMat(4, {
-    map: plywoodBackTex,
-    roughness: 0.84,
-    metalness: 0.02,
-  });
-  const spareDovetailMat = createPartMat(4, {
-    color: 0xf2f4f1,
-    roughness: 0.52,
-    metalness: 0.03,
-  });
-
-  // Official remaining spare cards from {R, C, 1, 2, 3} -> display C, 1, 3 (with 3 rotated to show plywood back & pre-glued dovetail)
-  const spareSpecs = [
-    { sym: 'C', x: -46, z: -18, rotY: -0.22, flipped: false },
-    { sym: '1', x: 4, z: 6, rotY: 0.04, flipped: false },
-    // Third card rotated back-forward so user can see the natural plywood back & white pre-glued dovetail!
-    { sym: '3', x: 56, z: 26, rotY: Math.PI - 0.34, flipped: true },
-  ];
-
-  const spareCardHolders: THREE.Group[] = [];
-  const spareCardFaceMats: THREE.MeshStandardMaterial[] = [];
-  const spareCurrentSyms: string[] = [];
-  spareSpecs.forEach((spec) => {
-    const holder = new THREE.Group();
-    const faceMat = createPartMat(4, {
-      map: getSymbolTexture(spec.sym),
-      roughness: 0.62,
-      metalness: 0.02,
-    });
-    spareCardFaceMats.push(faceMat);
-    spareCurrentSyms.push(spec.sym);
-
-    const board = registerInteractive(
-      new THREE.Mesh(boardBoxGeo, [
-        spareWoodEdgeMat,
-        spareWoodEdgeMat,
-        spareWoodEdgeMat,
-        spareWoodEdgeMat,
-        faceMat,
-        spareWoodBackMat,
-      ]),
-      4
-    );
-    // Slight lean backward so each 100x100mm card stands naturally on its bottom edge (y = 50)
-    board.position.y = 50;
-    holder.add(board);
-
-    // Pre-glued white male dovetail slider on rear face (-Z of board)
-    const flange = registerInteractive(
-      new THREE.Mesh(flangeGeo, spareDovetailMat),
-      4
-    );
-    flange.rotation.y = Math.PI;
-    flange.position.set(0, 50, -1.5);
-    holder.add(flange);
-
-    const tongue = registerInteractive(
-      new THREE.Mesh(tongueGeo, spareDovetailMat),
-      4
-    );
-    tongue.position.set(0, 50, -3.9);
-    holder.add(tongue);
-
-    holder.position.set(spec.x, 0, spec.z);
-    holder.rotation.y = spec.rotY;
-    holder.rotation.x = spec.flipped ? 0.14 : -0.14;
-    sparePlatesGroup.add(holder);
-    spareCardHolders.push(holder);
+  sparePlatesGroup.position.set(330, 0, -130);
+  sparePlatesGroup.rotation.y = 0.7;
+  const spares = ['C', '1', '3'].map((sym, i) => {
+    const card = makeCard(4, sym);
+    card.group.position.set((i - 1) * (PLATE_SIZE + 8), PLATE_SIZE / 2, 0);
+    if (i === 2) card.group.rotation.y = Math.PI;
+    sparePlatesGroup.add(card.group);
+    return card;
   });
 
   // Helper to update tripod kinematics for a given leg fold (0 = folded, 1 = unfolded),
-  // column extension (0..1), and target tripod top height (576..876 mm -> crossbar center 600..900 mm)
+  // column extension (0..1), and target tripod top height (564..864 mm -> crossbar center 600..900 mm)
   const updateTripodKinematics = (
     unfoldT: number,
     columnExtT: number,
@@ -1359,7 +892,7 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
     const hubY = LEG_LENGTH_MM * Math.cos(theta); // exact height so rubber feet ALWAYS sit flush at y = 0!
     spiderHubGroup.position.y = hubY;
 
-    // Center column rises from compact stowed height to targetTripodTopY (576..876 mm)
+    // Center column rises from compact stowed height to targetTripodTopY (564..864 mm)
     const stowedTopY = hubY + 62;
     const colTopY = lerp(stowedTopY, targetTripodTopY, columnExtT);
     centerColumnGroup.position.y = colTopY;
@@ -1421,14 +954,9 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
       unusedDigits[0] ?? '1',
       unusedDigits[1] ?? '3',
     ];
-    for (let i = 0; i < spareCardFaceMats.length; i++) {
-      const sym = nextSpareSyms[i];
-      if (sym && sym !== spareCurrentSyms[i]) {
-        spareCurrentSyms[i] = sym;
-        spareCardFaceMats[i].map = getSymbolTexture(sym);
-        spareCardFaceMats[i].needsUpdate = true;
-      }
-    }
+    spares.forEach((card, i) => {
+      card.face.map = getSymbolTexture(nextSpareSyms[i]);
+    });
 
     const barCenterY = THREE.MathUtils.clamp(
       state.barHeightMm,
@@ -1456,32 +984,19 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
 
       leftModule.group.position.set(-465, barCenterY + barLift, 0);
       leftModule.group.rotation.set(0, 0, 0);
-      leftModule.applyOrientationBlend(state.leftOrientBlend, 22);
+      leftModule.positionCard(state.leftOrientBlend, DETACHED_GAP);
 
       rightModule.group.position.set(465, barCenterY + barLift, 0);
       rightModule.group.rotation.set(0, 0, 0);
-      rightModule.applyOrientationBlend(state.rightOrientBlend, 22);
-
-      sparePlatesGroup.position.set(325, 0, 195);
-      spareCardHolders.forEach((h, idx) => {
-        h.position.x = -62 + idx * 62;
-      });
+      rightModule.positionCard(state.rightOrientBlend, DETACHED_GAP);
 
       dynamicAnchors[0] = [0, 480, 0];
       dynamicAnchors[1] = [0, barCenterY + barLift, 0];
-      dynamicAnchors[2] = [-465, barCenterY + barLift, 24];
-      dynamicAnchors[3] = [465, barCenterY + barLift + 24, 0];
-      dynamicAnchors[4] = [325, 65, 195];
       shadowPlane.scale.setScalar(1);
       return;
     }
 
     // Normal step-by-step assembly & interactive demo
-    spareCardHolders.forEach((h, idx) => {
-      h.position.x = spareSpecs[idx].x;
-    });
-    sparePlatesGroup.position.set(285, 0, 165);
-
     const step = ctx.stepIndex;
     const p = clamp01(ctx.progress);
 
@@ -1498,10 +1013,10 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
       barAssemblyGroup.rotation.set(0, 0, 0);
 
       leftModule.group.position.set(leftX, barCenterY, 0);
-      leftModule.applyOrientationBlend(state.leftOrientBlend, 0);
+      leftModule.positionCard(state.leftOrientBlend, 0);
 
       rightModule.group.position.set(rightX, barCenterY, 0);
-      rightModule.applyOrientationBlend(state.rightOrientBlend, 0);
+      rightModule.positionCard(state.rightOrientBlend, 0);
       shadowPlane.scale.setScalar(1);
     } else if (step === 1) {
       // Step 2: Unfold tripod legs (0..0.55) then extend telescoping center column (0.45..1.0)
@@ -1516,7 +1031,7 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
       updateTripodKinematics(unfoldT, colExtT, tripodTopY);
       shadowPlane.scale.setScalar(lerp(0.55, 1.0, unfoldT));
     } else if (step === 2) {
-      // Step 3: Lower 80cm bar with pre-installed 1/4" adapter and thread onto 1/4" stud
+      // Lower the central socket onto the tripod.
       tripodGroup.visible = true;
       barAssemblyGroup.visible = true;
       leftModule.group.visible = false;
@@ -1526,16 +1041,11 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
       updateTripodKinematics(1, 1, tripodTopY);
       shadowPlane.scale.setScalar(1);
 
-      // Descend from +165mm to +14mm (0..0.55), then spin 180° while threading down final 14mm (0.50..1.0)
-      const approachT = smoothWindow(p, 0, 0.56);
-      const threadT = smoothWindow(p, 0.5, 1.0);
-      const liftY = lerp(165, 14, approachT) - threadT * 14;
-      const spinAngle = (1 - threadT) * Math.PI;
-
+      const liftY = 165 * (1 - smoothWindow(p, 0, 1));
       barAssemblyGroup.position.set(0, tripodTopY + liftY, 0);
-      barAssemblyGroup.rotation.set(0, spinAngle, 0);
+      barAssemblyGroup.rotation.set(0, 0, 0);
     } else {
-      // Step 4: Slide M1 & M2 combined target slider modules onto both ends of the 80cm bar + live interactive demo
+      // Slide on the empty sleeves, then bring each plate up to its magnet.
       tripodGroup.visible = true;
       barAssemblyGroup.visible = true;
       leftModule.group.visible = true;
@@ -1547,37 +1057,24 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
       barAssemblyGroup.rotation.set(0, 0, 0);
       shadowPlane.scale.setScalar(1);
 
-      const leftSlideInT = easeOutCubic(smoothWindow(p, 0.0, 0.65));
-      const rightSlideInT = easeOutCubic(smoothWindow(p, 0.25, 0.92));
-
-      const curLeftX = lerp(-475, leftX, leftSlideInT);
-      const curRightX = lerp(475, rightX, rightSlideInT);
-
-      leftModule.group.position.set(curLeftX, barCenterY, 0);
-      leftModule.applyOrientationBlend(state.leftOrientBlend, 0);
-
-      rightModule.group.position.set(curRightX, barCenterY, 0);
-      rightModule.applyOrientationBlend(state.rightOrientBlend, 0);
+      const seated = SLEEVE_SEATED_PROGRESS;
+      const leftSlide = easeOutCubic(smoothWindow(p, 0, seated - 0.1));
+      const rightSlide = easeOutCubic(smoothWindow(p, 0.1, seated));
+      const leftGap = DETACHED_GAP * (1 - smoothWindow(p, seated, 0.9));
+      const rightGap = DETACHED_GAP * (1 - smoothWindow(p, seated + 0.1, 1));
+      leftModule.group.position.set(lerp(-455, leftX, leftSlide), barCenterY, 0);
+      rightModule.group.position.set(lerp(455, rightX, rightSlide), barCenterY, 0);
+      leftModule.positionCard(state.leftOrientBlend, leftGap);
+      rightModule.positionCard(state.rightOrientBlend, rightGap);
     }
 
     // Update dynamic callout anchors to match current visible positions
     dynamicAnchors[0] = [0, 480, 0];
     dynamicAnchors[1] = [
       0,
-      barAssemblyGroup.position.y + ADAPTER_HEIGHT_MM + 10,
+      barAssemblyGroup.position.y + BAR_OFFSET_FROM_TRIPOD_TOP_MM,
       0,
     ];
-    dynamicAnchors[2] = [
-      leftModule.group.position.x,
-      leftModule.group.position.y + (state.leftOrientBlend > 0.5 ? 24 : 0),
-      state.leftOrientBlend > 0.5 ? 0 : 24,
-    ];
-    dynamicAnchors[3] = [
-      rightModule.group.position.x,
-      rightModule.group.position.y + (state.rightOrientBlend > 0.5 ? 24 : 0),
-      state.rightOrientBlend > 0.5 ? 0 : 24,
-    ];
-    dynamicAnchors[4] = [285, 65, 165];
   };
 
   const setHighlight = (indices: number[]) => {
@@ -1603,6 +1100,12 @@ function buildTargetSearchScene(maxAnisotropy: number): BuiltKitScene {
   ): boolean => {
     const obj = partObjects[partIndex];
     if (!obj || !obj.visible) return false;
+    if (partIndex === 2 || partIndex === 3) {
+      // Follow a corner of the moving plate, keeping the symbol and magnet clear.
+      const plate = partIndex === 2 ? leftModule.plate : rightModule.plate;
+      plate.localToWorld(out.set(partIndex === 2 ? -44 : 44, 44, PLATE_THICKNESS));
+      return true;
+    }
     const anchor = dynamicAnchors[partIndex];
     if (!anchor) return false;
     out.set(anchor[0], anchor[1], anchor[2]);
@@ -1642,16 +1145,16 @@ export const targetSearchKit: PropKitDefinition = {
   code: '组件 03',
   name: '目标搜索道具',
   shortName: '目标搜索道具',
-  subtitle: '支起三脚架、拧上横杆、套入目标卡片',
+  subtitle: '装好横杆，套入方套，吸上标靶卡',
   deliveryMode: '快拆架设',
   material: '三脚架与方管',
   dimensions: '高度可调',
   partCount: PARTS_META.length,
   stepCount: STEPS.length,
-  summary: '展开三脚架、拧紧横杆并套入卡片滑块即可使用，支持随时换卡与调方向。',
-  usageNote: '免工具快装，支持调节高度和卡片横竖方向。',
-  defaultFrustumSize: 1140,
-  explodedFrustumSize: 1420,
+  summary: '将方套套在横杆上，标靶卡可吸在前面或顶面。',
+  usageNote: '移动方套调节位置，取下标靶卡即可换卡或换面。',
+  defaultFrustumSize: 1360,
+  explodedFrustumSize: 1660,
   defaultCamera: DEFAULT_CAMERA,
   topCamera: TOP_CAMERA,
   focusViews: FOCUS_VIEWS,

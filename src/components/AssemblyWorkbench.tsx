@@ -37,6 +37,8 @@ import {
   BAR_MAX_HEIGHT_MM,
   BAR_MIN_HEIGHT_MM,
   DEFAULT_TARGET_SEARCH_STATE,
+  MAGNET_FOCUS,
+  SLEEVE_SEATED_PROGRESS,
   TARGET_DIGIT_OPTIONS,
   TARGET_LETTER_OPTIONS,
 } from '../kits/targetSearchKit';
@@ -96,7 +98,7 @@ export function AssemblyWorkbench({
   const [targetSearchState, setTargetSearchState] =
     useState<TargetSearchInteractiveState>(DEFAULT_TARGET_SEARCH_STATE);
   const [isTargetAutoSlide, setIsTargetAutoSlide] = useState(false);
-  const [targetControlsOpen, setTargetControlsOpen] = useState(true);
+  const [targetControlsOpen, setTargetControlsOpen] = useState(false);
 
   // Complex Inspection interactive demo state (used when kit.supportsComplexInspectionDemo is true)
   const [complexInspectionState, setComplexInspectionState] =
@@ -126,7 +128,7 @@ export function AssemblyWorkbench({
     setMotionPosition(0);
     setTargetSearchState(DEFAULT_TARGET_SEARCH_STATE);
     setIsTargetAutoSlide(false);
-    setTargetControlsOpen(true);
+    setTargetControlsOpen(false);
     setComplexInspectionState(DEFAULT_COMPLEX_INSPECTION_STATE);
     setIsHoopAutoSwing(false);
     setInspectionControlsOpen(true);
@@ -214,7 +216,7 @@ export function AssemblyWorkbench({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMotionDemo, kit.supportsMotionDemo]);
 
-  // Smooth orientation detach -> rotate 90° -> re-insert animation for Target Search prop
+  // Smooth orientation detach -> rotate 90° -> reattach animation for Target Search prop
   useEffect(() => {
     if (!kit.supportsTargetSearchDemo) return;
     const targetLeft = targetSearchState.leftOrientation === 'horizontal' ? 1 : 0;
@@ -229,7 +231,7 @@ export function AssemblyWorkbench({
 
     let rafId = 0;
     let lastTime = performance.now();
-    const speed = 1.45; // full slide-out, 90° turn, and slide-in in ~0.7s
+    const speed = 1.45; // lift, 90° turn, and magnetic seating in ~0.7s
 
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -381,6 +383,10 @@ export function AssemblyWorkbench({
       setExploded(false);
       setStepIndex(clamped);
       setSelectedPartIndex(null);
+      if (kit.supportsTargetSearchDemo) {
+        setIsTargetAutoSlide(false);
+        setTargetControlsOpen(clamped === kit.steps.length - 1);
+      }
 
       if (autoPlay && clamped > 0) {
         setProgress(0);
@@ -447,22 +453,46 @@ export function AssemblyWorkbench({
 
       setExploded(false);
       setIsPlaying(false);
-      setProgress(1);
       setFocusId(nextFocusId);
+      if (kit.supportsTargetSearchDemo) {
+        setIsTargetAutoSlide(false);
+        setTargetControlsOpen(false);
+        setProgress(nextFocusId === MAGNET_FOCUS ? SLEEVE_SEATED_PROGRESS : 1);
+        return;
+      }
+      setProgress(1);
       viewportRef.current?.goToPreset(preset);
     },
     [exploded, focusId, kit]
   );
 
+  // Keep the close-up on the actual mount after adjusting height or sliding the sleeve.
+  const { barHeightMm, leftSlideMm, leftOrientation } = targetSearchState;
+  useEffect(() => {
+    if (!kit.supportsTargetSearchDemo || !focusId) return;
+    const preset = kit.focusViews[focusId];
+    if (!preset) return;
+    const [x, y, z] = preset.target;
+    const height = barHeightMm - DEFAULT_TARGET_SEARCH_STATE.barHeightMm;
+    viewportRef.current?.goToPreset({
+      ...preset,
+      target: focusId === MAGNET_FOCUS
+        ? leftOrientation === 'horizontal'
+          ? [leftSlideMm, barHeightMm + z, 0]
+          : [leftSlideMm, barHeightMm, z]
+        : [x, y + height, z],
+    });
+  }, [kit, focusId, barHeightMm, leftSlideMm, leftOrientation]);
+
   const handleTogglePlay = useCallback(() => {
     if (!canAnimateStep) return;
     setIsPlaying((prev) => {
       if (!prev && progress >= 0.99) {
-        setProgress(0);
+        setProgress(focusId === MAGNET_FOCUS ? SLEEVE_SEATED_PROGRESS : 0);
       }
       return !prev;
     });
-  }, [canAnimateStep, progress]);
+  }, [canAnimateStep, progress, focusId]);
 
   const handleResetView = useCallback(() => {
     setFocusId(null);
@@ -1187,7 +1217,7 @@ export function AssemblyWorkbench({
 
                   <input
                     type="range"
-                    min={0}
+                    min={focusId === MAGNET_FOCUS ? Math.round(SLEEVE_SEATED_PROGRESS * 100) : 0}
                     max={100}
                     value={Math.round(progress * 100)}
                     onChange={(e) => {

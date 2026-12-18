@@ -53,7 +53,7 @@ export interface TargetSearchInteractiveState {
   rightSlideMm: number;
   leftOrientation: TargetOrientation;
   rightOrientation: TargetOrientation;
-  /** Smoothly damped 0 = vertical (side dovetail slot), 1 = horizontal (top dovetail slot) */
+  /** Smoothly damped 0 = vertical (front magnet), 1 = horizontal (top magnet) */
   leftOrientBlend: number;
   rightOrientBlend: number;
   leftSymbol: string;

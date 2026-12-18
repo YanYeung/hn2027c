@@ -179,21 +179,11 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           {/* Spider hub & locking knob */}
           <rect x="172" y="118" width="16" height="12" rx="2" fill="#0f172a" />
           <circle cx="192" cy="124" r="3" fill="#334155" />
-          {/* Top 1/4" tripod platform */}
-          <ellipse cx="180" cy="70" rx="10" ry="3.6" fill="#0f172a" />
-          {/* Brass 1/4" interface accent */}
-          <rect x="176" y="64" width="8" height="6" rx="1" fill="#d4a441" stroke="#854d0e" strokeWidth="0.7" />
+          <ellipse cx="180" cy="73" rx="10" ry="3.6" fill="#0f172a" />
+          <rect x="175" y="63" width="10" height="10" rx="1" fill="#eef2ee" stroke="#64748b" />
         </g>
 
-        {/* 80cm White 20x20mm Square Tube + Pre-installed White 1/4" Adapter Block */}
         <g strokeLinejoin="round">
-          {/* Pre-installed white rectangular adapter block */}
-          <polygon
-            points="166,64 196,56 202,60 172,68"
-            fill="#eef2ee"
-            stroke="#64748b"
-            strokeWidth="1"
-          />
           {/* White 80cm square tube */}
           <polygon
             points="68,94 290,36 296,40 74,98"
@@ -209,9 +199,9 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           />
         </g>
 
-        {/* Left Combined Target Slider Module M1 (White dovetail sleeve + Vertical 10x10cm "R" board) */}
+        {/* Left Combined Target Slider Module M1 (Magnetic sleeve + Vertical 10x10cm "R" board) */}
         <g strokeLinejoin="round">
-          {/* White 4-sided dovetail sleeve */}
+          {/* Four-sided magnetic sleeve */}
           <polygon
             points="120,76 138,71 144,75 126,80"
             fill="#f1f5f2"
@@ -239,16 +229,16 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           </text>
         </g>
 
-        {/* Right Combined Target Slider Module M2 (White dovetail sleeve + Horizontal 10x10cm "2" board) */}
+        {/* Right Combined Target Slider Module M2 (Magnetic sleeve + Horizontal 10x10cm "2" board) */}
         <g strokeLinejoin="round">
-          {/* White 4-sided dovetail sleeve */}
+          {/* Four-sided magnetic sleeve */}
           <polygon
             points="214,52 232,47 238,51 220,56"
             fill="#f1f5f2"
             stroke="#64748b"
             strokeWidth="1"
           />
-          {/* Horizontal flat 10x10cm target plate (2) on top dovetail slot */}
+          {/* Horizontal flat 10x10cm target plate (2) on the upper magnet */}
           <polygon
             points="196,44 232,34 260,48 224,58"
             fill="#ffffff"
@@ -268,14 +258,14 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
           </text>
         </g>
 
-        {/* Spare interchangeable plywood boards on floor right (C / 1 / 3) */}
-        <g stroke="#7c5330" strokeWidth="1" strokeLinejoin="round">
-          <rect x="272" y="156" width="22" height="22" rx="1.5" fill="#fafbf9" />
-          <text x="283" y="172" textAnchor="middle" fill="#141918" fontSize="11" fontWeight="800" fontFamily="SimHei, Heiti SC, sans-serif">
+        {/* One front face and one recessed magnetic back */}
+        <g stroke="#64748b" strokeWidth="1" strokeLinejoin="round">
+          <rect x="272" y="156" width="22" height="22" rx="2.2" fill="#fafbf9" />
+          <text x="283" y="172" textAnchor="middle" fill="#141918" stroke="none" fontSize="11" fontWeight="800">
             C
           </text>
-          <rect x="298" y="160" width="22" height="22" rx="1.5" fill="#e5d4b3" />
-          <rect x="305" y="167" width="8" height="8" rx="1" fill="#ffffff" stroke="#94a3b8" strokeWidth="0.8" />
+          <rect x="298" y="160" width="22" height="22" rx="2.2" fill="#edf3f2" />
+          <circle cx="309" cy="171" r="2.2" fill="#576877" />
         </g>
 
         {/* Technical blueprint annotations */}
@@ -289,7 +279,7 @@ export function KitBlueprintPreview({ kitId }: { kitId: string }) {
             三脚架 + 白色横杆
           </text>
           <text x="16" y="206" fill="#586661" fontWeight="500">
-            可滑动标靶卡
+            磁吸标靶卡
           </text>
           <text x="274" y="206" fill="#586661" fontWeight="500">
             4 步轻松装好
@@ -754,20 +744,18 @@ export function PartGroupThumbnail({
         {groupIndex === 1 && (
           <g>
             <rect x="5" y="14" width="54" height="7" rx="1.2" fill="#ffffff" stroke="#64748b" strokeWidth="1.3" />
-            <rect x="22" y="21" width="20" height="7" rx="1.2" fill="#f1f5f2" stroke="#64748b" strokeWidth="1.2" />
-            <circle cx="32" cy="24.5" r="2.2" fill="#d4a441" stroke="#854d0e" strokeWidth="0.7" />
-            <circle cx="26" cy="24.5" r="1.2" fill="#1e252a" />
-            <circle cx="38" cy="24.5" r="1.2" fill="#1e252a" />
+            <rect x="28" y="19" width="8" height="12" rx="1" fill="#f1f5f2" stroke="#64748b" />
+            <rect x="26" y="12" width="12" height="11" fill="#f1f5f2" stroke="#64748b" />
           </g>
         )}
         {groupIndex === 2 && (
           <g>
-            <rect x="8" y="8" width="20" height="24" rx="1.5" fill="#ffffff" stroke="#7c5330" strokeWidth="1.3" />
-            <text x="18" y="24" textAnchor="middle" fill="#141918" fontSize="12" fontWeight="800">
+            <rect x="5" y="8" width="24" height="24" rx="2.4" fill="#ffffff" stroke="#64748b" />
+            <text x="17" y="24" textAnchor="middle" fill="#141918" fontSize="12" fontWeight="800">
               R
             </text>
-            <rect x="34" y="10" width="22" height="22" rx="1.5" fill="#e5d4b3" stroke="#7c5330" strokeWidth="1.3" />
-            <rect x="41" y="16" width="8" height="10" rx="1" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+            <rect x="34" y="10" width="22" height="22" rx="2.2" fill="#edf3f2" stroke="#64748b" />
+            <circle cx="45" cy="21" r="2.3" fill="#576877" />
           </g>
         )}
       </svg>

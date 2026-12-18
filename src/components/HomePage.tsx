@@ -45,7 +45,7 @@ const FIELD_PLACEMENTS: Record<string, FieldPlacementMeta> = {
   'target-search': {
     indexLabel: '03',
     zoneName: '林地搜索区',
-    assemblyBrief: '支三脚架 · 装横杆与卡片',
+    assemblyBrief: '套入方套 · 磁吸标靶卡',
     pinX: 79.5,
     pinY: 36,
   },
@@ -301,8 +301,8 @@ export function HomePage({ onSelectKit }: HomePageProps) {
             </div>
           )}
 
-          {/* Integrated 4-Column Interactive Prop-Zone Index Bar */}
-          <div className="grid grid-cols-1 divide-y divide-line border-t border-line bg-bench sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-2 lg:divide-x">
+          {/* Integrated 3-Column Interactive Prop-Zone Index Bar */}
+          <div className="grid grid-cols-1 divide-y divide-line border-t border-line bg-bench md:grid-cols-3 md:divide-x md:divide-y-0">
             {PROP_KITS.map((kit, idx) => {
               const meta = FIELD_PLACEMENTS[kit.id];
               const isHighlighted = hoveredKitId === kit.id;
@@ -316,8 +316,6 @@ export function HomePage({ onSelectKit }: HomePageProps) {
                   onFocus={() => setHoveredKitId(kit.id)}
                   onBlur={() => setHoveredKitId(null)}
                   className={`group flex flex-col justify-between px-5 py-4 text-left transition-colors ${
-                    idx >= 2 ? 'sm:border-t sm:border-line lg:border-t-0' : ''
-                  } ${idx % 2 === 1 ? 'sm:border-l sm:border-line lg:border-l-0' : ''} ${
                     isHighlighted ? 'bg-workshop-pale/65' : 'hover:bg-surface'
                   }`}
                 >
@@ -377,8 +375,8 @@ export function HomePage({ onSelectKit }: HomePageProps) {
           </span>
         </div>
 
-        {/* Balanced 2×2 Prop Guides Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Prop guides */}
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {PROP_KITS.map((kit) => {
             return (
               <article
