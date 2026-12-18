@@ -17,7 +17,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-line bg-surface shadow-xl"
+        className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
@@ -32,7 +32,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
           </button>
         </div>
 
-        <div className="space-y-5 p-5 text-[13.5px]">
+        <div className="space-y-5 overflow-y-auto p-5 text-[13.5px]">
           <div>
             <div className="flex items-center gap-2 font-semibold text-ink">
               <Mouse className="h-4 w-4 text-workshop" />
@@ -63,7 +63,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
               <Keyboard className="h-4 w-4 text-workshop" />
               <span>键盘快捷键</span>
             </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5 text-[12.5px]">
+            <div className="mt-2.5 grid gap-2.5 text-[12.5px] min-[400px]:grid-cols-2">
               <div className="flex items-center justify-between rounded-md border border-line bg-surface-soft px-3 py-2">
                 <span className="text-ink-muted">切换步骤</span>
                 <kbd className="font-mono font-semibold text-ink">← / →</kbd>

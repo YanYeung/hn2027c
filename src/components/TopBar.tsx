@@ -18,28 +18,28 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-40 h-16 w-full border-b border-line bg-surface">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:gap-6 lg:px-8">
         {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={onSelectHome}
-          className="flex min-w-0 items-center gap-3 text-left transition-colors hover:text-workshop"
+          className="flex min-w-0 items-center gap-2 text-left transition-colors hover:text-workshop lg:gap-3"
           title="2027年数字素养提升实践活动 C类机器人道具组装指南"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-workshop/25 bg-workshop-pale text-workshop">
             <Compass className="h-4 w-4" strokeWidth={2} />
           </span>
-          <span className="truncate text-[14px] font-semibold tracking-tight text-ink sm:text-[15px]">
+          <span className="text-[clamp(11px,3.45vw,14px)] font-semibold tracking-tight text-ink md:max-[832px]:text-[11px] xl:text-[15px]">
             2027年数字素养提升实践活动
-            <span className="mx-1.5 font-normal text-line-strong">·</span>
-            <span className="text-workshop">C类机器人道具组装指南</span>
+            <span className="mx-1.5 hidden font-normal text-line-strong xl:inline">·</span>
+            <span className="block text-workshop xl:inline">C类机器人道具组装指南</span>
           </span>
         </button>
 
         {/* Zone 2: Primary Navigation Links */}
         <nav
           aria-label="道具切换导航"
-          className="hidden items-center gap-5 md:flex lg:gap-7"
+          className="hidden items-center gap-3 md:flex lg:gap-7"
         >
           <button
             type="button"
@@ -84,7 +84,7 @@ export function TopBar({
             <button
               type="button"
               onClick={() => onSelectKit(PROP_KITS[0].id)}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md bg-workshop px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-workshop-dark"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md bg-workshop px-2 py-2 text-[13px] font-medium text-white transition-colors hover:bg-workshop-dark lg:px-3.5"
             >
               <span>开始组装</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -93,7 +93,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenHelp}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-workshop hover:text-workshop"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-md border border-line-strong bg-surface px-2 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-workshop hover:text-workshop lg:px-3"
             >
               <HelpCircle className="h-3.5 w-3.5 text-workshop" />
               <span>操作说明</span>

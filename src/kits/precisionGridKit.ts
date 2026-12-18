@@ -377,7 +377,8 @@ export const precisionGridKit: PropKitDefinition = {
   summary: '9 块带编号木板按槽口拼插即可成型，无需螺丝和胶水。',
   usageNote: '按木板上的编号顺序拼插，对齐槽口轻推，不要硬按。',
   defaultFrustumSize: 345,
-  explodedFrustumSize: 475,
+  overviewAspect: 1.56,
+  explodedFrustumSize: 510,
   defaultCamera: {
     id: 'default',
     label: '默认视角',
@@ -589,6 +590,7 @@ export const precisionGridKit: PropKitDefinition = {
     {
       index: 2,
       title: '装四周木框',
+      overviewFrustumSize: 400,
       summary: '先放前后两块 A 板，再从左右推入 B 板拼成外框。',
       highlightParts: [1, 2, 3, 4],
       actions: [
@@ -623,6 +625,7 @@ export const precisionGridKit: PropKitDefinition = {
     {
       index: 4,
       title: '放入内架',
+      overviewFrustumSize: 420,
       summary: '双手托平井字内架，从正上方缓慢落进外框。',
       highlightParts: [5, 6, 7, 8],
       actions: [
@@ -640,6 +643,7 @@ export const precisionGridKit: PropKitDefinition = {
     {
       index: 5,
       title: '完成检查',
+      overviewFrustumSize: 510,
       summary: '对照以下 3 点检查，确认拼装牢固即可使用。',
       highlightParts: [],
       actions: [

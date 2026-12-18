@@ -1231,6 +1231,7 @@ export const mobilePlatformKit: PropKitDefinition = {
   summary: '滑台已整机装好，只需按颜色插好两根线、贴上平台板，最后插电运行。',
   usageNote: '先断电接线、贴好平台板，最后再插电源。',
   defaultFrustumSize: 840,
+  overviewAspect: 1.6,
   explodedFrustumSize: 840,
   defaultCamera: DEFAULT_CAMERA,
   topCamera: TOP_CAMERA,

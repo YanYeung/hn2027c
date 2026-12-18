@@ -66,6 +66,13 @@ interface AssemblyWorkbenchProps {
 
 const SPEED_OPTIONS = [0.5, 1, 2] as const;
 
+// On phones, step buttons and part lists can be a screen below the animation.
+function revealModel() {
+  if (window.matchMedia('(width < 64rem)').matches) {
+    window.scrollTo({ top: 0 });
+  }
+}
+
 export function AssemblyWorkbench({
   kit,
   onBackHome,
@@ -137,6 +144,8 @@ export function AssemblyWorkbench({
   }, [kit.id]);
 
   const currentStep = kit.steps[stepIndex] ?? kit.steps[0];
+  const stepFrustum = currentStep.overviewFrustumSize ?? kit.defaultFrustumSize;
+  const overviewFrustum = exploded ? kit.explodedFrustumSize : stepFrustum;
   const selectedPart =
     selectedPartIndex !== null ? kit.parts[selectedPartIndex] ?? null : null;
 
@@ -375,6 +384,7 @@ export function AssemblyWorkbench({
 
   const goToStep = useCallback(
     (targetIdx: number, autoPlay = false) => {
+      revealModel();
       const clamped = Math.max(0, Math.min(kit.steps.length - 1, targetIdx));
       const targetStep = kit.steps[clamped];
 
@@ -405,7 +415,7 @@ export function AssemblyWorkbench({
         setFocusId(null);
         viewportRef.current?.goToPreset(
           kit.defaultCamera,
-          kit.defaultFrustumSize
+          targetStep.overviewFrustumSize ?? kit.defaultFrustumSize
         );
       }
     },
@@ -425,20 +435,18 @@ export function AssemblyWorkbench({
       }
       viewportRef.current?.goToPreset(
         kit.defaultCamera,
-        nextExploded ? kit.explodedFrustumSize : kit.defaultFrustumSize
+        nextExploded ? kit.explodedFrustumSize : stepFrustum
       );
     },
-    [kit, supportsExploded]
+    [kit, stepFrustum, supportsExploded]
   );
 
   const toggleFocusView = useCallback(
     (nextFocusId: string | null) => {
+      revealModel();
       if (!nextFocusId || focusId === nextFocusId) {
         setFocusId(null);
-        viewportRef.current?.goToPreset(
-          kit.defaultCamera,
-          exploded ? kit.explodedFrustumSize : kit.defaultFrustumSize
-        );
+        viewportRef.current?.goToPreset(kit.defaultCamera, overviewFrustum);
         return;
       }
 
@@ -451,7 +459,7 @@ export function AssemblyWorkbench({
       setFocusId(nextFocusId);
       viewportRef.current?.goToPreset(preset);
     },
-    [exploded, focusId, kit]
+    [overviewFrustum, focusId, kit]
   );
 
   const handleTogglePlay = useCallback(() => {
@@ -466,21 +474,16 @@ export function AssemblyWorkbench({
 
   const handleResetView = useCallback(() => {
     setFocusId(null);
-    viewportRef.current?.goToPreset(
-      kit.defaultCamera,
-      exploded ? kit.explodedFrustumSize : kit.defaultFrustumSize
-    );
-  }, [exploded, kit]);
+    viewportRef.current?.goToPreset(kit.defaultCamera, overviewFrustum);
+  }, [overviewFrustum, kit]);
 
   const handleTopView = useCallback(() => {
     setFocusId(null);
-    viewportRef.current?.goToPreset(
-      kit.topCamera,
-      exploded ? kit.explodedFrustumSize : kit.defaultFrustumSize
-    );
-  }, [exploded, kit]);
+    viewportRef.current?.goToPreset(kit.topCamera, overviewFrustum);
+  }, [overviewFrustum, kit]);
 
-  const handleLocatePartIn3D = useCallback((partIdx: number) => {
+  const handleLocatePartIn3D = useCallback((partIdx: number | null) => {
+    if (partIdx !== null) revealModel();
     setSelectedPartIndex(partIdx);
   }, []);
 
@@ -583,7 +586,7 @@ export function AssemblyWorkbench({
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-paper lg:h-[calc(100vh-4rem)] lg:flex-row lg:overflow-hidden">
       {/* Main 3D Viewport Stage */}
-      <section className="relative flex h-[58vh] min-h-[420px] flex-1 flex-col lg:h-full">
+      <section className="assembly-stage relative flex min-w-0 flex-col bg-bench lg:h-full lg:flex-1">
         <AssemblyViewport
           ref={viewportRef}
           kit={kit}
@@ -608,7 +611,7 @@ export function AssemblyWorkbench({
         />
 
         {/* Top-Left Minimal Utility Bar */}
-        <div className="pointer-events-none absolute top-3.5 left-3.5 z-20 flex flex-wrap items-center gap-2">
+        <div className="assembly-actions pointer-events-none order-first z-20 flex flex-wrap items-center gap-2 px-3 pt-2 lg:absolute lg:top-3.5 lg:left-3.5 lg:p-0">
           <button
             type="button"
             onClick={onBackHome}
@@ -686,7 +689,7 @@ export function AssemblyWorkbench({
         </div>
 
         {/* Bottom Dock + Optional Selected Part Inspector Strip */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col items-center gap-2">
+        <div className="assembly-controls pointer-events-none z-20 flex min-w-0 flex-col items-center gap-2 p-2 lg:absolute lg:inset-x-3 lg:bottom-3 lg:p-0">
           {/* Selected Part Detail Bar */}
           {selectedPart && (
             <div className="pointer-events-auto flex w-full max-w-[760px] flex-wrap items-center justify-between gap-3 rounded-lg border border-workshop/35 bg-surface px-3.5 py-2.5 shadow-md">
@@ -699,7 +702,7 @@ export function AssemblyWorkbench({
                     {selectedPart.name}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-[12px] text-ink-muted">
+                <p className="mt-0.5 text-[12px] text-ink-muted lg:truncate">
                   {selectedPart.orientationHint}
                 </p>
               </div>
@@ -754,13 +757,13 @@ export function AssemblyWorkbench({
             !exploded &&
             (stepIndex === 0 || stepIndex === kit.steps.length - 1) && (
               <div className="pointer-events-auto w-full max-w-[800px] rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 shadow-md">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                <div className="trial-header flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
                   <div className="flex items-center gap-2 text-[12px] font-semibold text-ink">
                     <SlidersHorizontal className="h-3.5 w-3.5 text-workshop" />
                     <span>高度与卡片试调</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5 rounded border border-line bg-bench px-2 py-0.5">
+                  <div className="trial-height flex flex-wrap items-center gap-2 max-lg:w-full">
+                    <div className="flex min-w-0 items-center gap-1.5 rounded border border-line bg-bench px-2 py-0.5 max-lg:flex-1">
                       <span className="whitespace-nowrap text-[11px] text-ink-muted">
                         高度
                       </span>
@@ -777,9 +780,9 @@ export function AssemblyWorkbench({
                           }))
                         }
                         aria-label="横杆高度调节"
-                        className="workshop-range w-20"
+                        className="workshop-range w-20 min-w-0 max-lg:flex-1"
                       />
-                      <span className="w-[42px] text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
+                      <span className="w-[42px] shrink-0 text-right font-mono text-[11px] font-semibold text-workshop tabular-nums">
                         {Math.round(targetSearchState.barHeightMm / 10)} cm
                       </span>
                     </div>
@@ -814,7 +817,7 @@ export function AssemblyWorkbench({
                   </div>
                 </div>
 
-                <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                <div className="card-options mt-2 grid grid-cols-2 gap-2.5">
                   {/* Left Module M1 Controls */}
                   <div className="rounded-md border border-line bg-bench px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
@@ -1039,7 +1042,7 @@ export function AssemblyWorkbench({
                   </div>
                 </div>
 
-                <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                <div className="trial-options mt-2 grid gap-2.5">
                   {/* Left: Hoop Angle Control */}
                   <div className="rounded-md border border-line bg-bench px-2.5 py-2">
                     <div className="flex items-center justify-between gap-2">
@@ -1139,7 +1142,7 @@ export function AssemblyWorkbench({
 
           {/* Unified Collapsible Bottom Control Dock */}
           {dockOpen ? (
-            <div className="pointer-events-auto flex w-full max-w-[800px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-line-strong bg-surface px-3 py-2 shadow-md">
+            <div className="pointer-events-auto flex w-full max-w-[800px] flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-lg border border-line-strong bg-surface px-2 py-2 shadow-md lg:gap-x-3 lg:px-3">
               {/* Group 1: Assembled vs Exploded (only for kits that support disassembly) */}
               {supportsExploded && (
                 <div className="inline-flex rounded-md border border-line bg-surface-soft p-0.5">
@@ -1171,7 +1174,7 @@ export function AssemblyWorkbench({
 
               {/* Group 2: Step Animation Playback OR 1m Stroke Motion Preview */}
               {canAnimateStep ? (
-                <div className="flex min-w-[200px] flex-1 items-center gap-2">
+                <div className="flex min-w-[136px] flex-1 items-center gap-2 lg:min-w-[200px]">
                   <button
                     type="button"
                     onClick={handleTogglePlay}
@@ -1247,7 +1250,7 @@ export function AssemblyWorkbench({
                   />
                 </div>
               ) : (
-                <div className="hidden flex-1 items-center justify-center text-[12px] text-ink-muted sm:flex">
+                <div className="hidden flex-1 items-center justify-center text-[12px] text-ink-muted lg:flex">
                   {exploded
                     ? '分解视图 · 点击零件查看装法'
                     : '拖拽旋转 · 滚轮缩放 · 点下一步看动画'}
@@ -1255,7 +1258,7 @@ export function AssemblyWorkbench({
               )}
 
               {/* Group 3: Motion quick-toggle + Labels + Camera Tools + Collapse */}
-              <div className="flex items-center gap-1">
+              <div className="view-tools flex flex-wrap items-center gap-1 max-lg:w-full max-lg:justify-between">
                 {kit.supportsMotionDemo && canAnimateStep && (
                   <button
                     type="button"
@@ -1416,8 +1419,7 @@ export function AssemblyWorkbench({
       </section>
 
       {/* Right-Hand Docked Engineering Step Sheet */}
-      {sidebarOpen && (
-        <aside className="flex w-full shrink-0 flex-col border-t border-line bg-surface lg:h-full lg:w-[396px] lg:border-t-0 lg:border-l xl:w-[416px]">
+        <aside className={`flex w-full shrink-0 flex-col border-t border-line bg-surface lg:h-full lg:w-[396px] lg:border-t-0 lg:border-l xl:w-[416px] ${sidebarOpen ? '' : 'lg:hidden'}`}>
           {/* Kit Identity Header */}
           <div className="border-b border-line px-5 py-4">
             <div className="flex items-center gap-2 font-mono text-[11.5px] text-ink-muted tabular-nums">
@@ -1513,7 +1515,7 @@ export function AssemblyWorkbench({
                             key={part.id}
                             type="button"
                             onClick={() =>
-                              setSelectedPartIndex(active ? null : pIdx)
+                              handleLocatePartIn3D(active ? null : pIdx)
                             }
                             onMouseEnter={() => setHoveredPartIndex(pIdx)}
                             onMouseLeave={() => setHoveredPartIndex(null)}
@@ -1561,7 +1563,7 @@ export function AssemblyWorkbench({
                             key={part.id}
                             type="button"
                             onClick={() =>
-                              setSelectedPartIndex(active ? null : pIdx)
+                              handleLocatePartIn3D(active ? null : pIdx)
                             }
                             onMouseEnter={() => setHoveredPartIndex(pIdx)}
                             onMouseLeave={() => setHoveredPartIndex(null)}
@@ -1618,6 +1620,7 @@ export function AssemblyWorkbench({
                   <button
                     type="button"
                     onClick={() => {
+                      revealModel();
                       setFocusId(null);
                       viewportRef.current?.goToPreset(
                         kit.defaultCamera,
@@ -1700,7 +1703,6 @@ export function AssemblyWorkbench({
             </button>
           </div>
         </aside>
-      )}
 
       {/* Precision Laser-Cut Reference Modals */}
       {kit.supportsCuttingSheet && cuttingSheetOpen && (
