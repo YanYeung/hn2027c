@@ -93,7 +93,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
         <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-7 sm:px-6 sm:py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-8">
           <div className="shrink-0">
             <h1
-              className="text-[24px] font-bold leading-[1.25] tracking-tight text-ink sm:text-[32px]"
+              className="text-[clamp(20px,6.5vw,24px)] font-bold leading-[1.25] tracking-tight text-ink sm:text-[32px]"
               style={{ textWrap: 'balance' }}
             >
               2027年数字素养提升实践活动
@@ -134,7 +134,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
               赛场道具位置一览
             </h2>
             <p className="mt-1 text-[13.5px] text-ink-muted">
-              点击图中标注或下方道具名称，直接进入对应组装步骤
+              点击<span className="hidden sm:inline">图中标注或</span>下方道具名称，直接进入对应组装步骤
             </p>
           </div>
 
@@ -301,8 +301,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
             </div>
           )}
 
-          {/* Integrated 3-Column Interactive Prop-Zone Index Bar */}
-          <div className="grid grid-cols-1 divide-y divide-line border-t border-line bg-bench md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-line border-t border-line bg-bench md:grid-cols-4 md:divide-x md:divide-y-0">
             {PROP_KITS.map((kit, idx) => {
               const meta = FIELD_PLACEMENTS[kit.id];
               const isHighlighted = hoveredKitId === kit.id;
@@ -359,7 +358,7 @@ export function HomePage({ onSelectKit }: HomePageProps) {
       {/* Section 2: Individual Prop Assembly Guides */}
       <section
         id="catalog"
-        className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8"
+        className="mx-auto max-w-[1280px] scroll-mt-16 px-4 py-12 sm:px-6 lg:px-8"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-3.5">
           <div>
@@ -458,10 +457,10 @@ export function HomePage({ onSelectKit }: HomePageProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92vh] w-full max-w-[1280px] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
+            className="flex max-h-full w-full max-w-[1280px] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-              <div className="flex items-center gap-4">
+            <div className="flex items-start justify-between gap-2 border-b border-line p-3 sm:items-center sm:px-5 sm:py-3.5">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
                 <h3 className="text-[15px] font-bold text-ink">
                   {viewMode === 'isometric'
                     ? '赛场道具立体布局图'

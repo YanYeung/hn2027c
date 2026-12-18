@@ -40,6 +40,8 @@ export interface PropStepDefinition {
   tip: string;
   focusId?: string;
   focusLabel?: string;
+  /** Vertical field in mm for steps that start with parts outside the assembled view. */
+  overviewFrustumSize?: number;
   durationMs: number;
   /** Optional custom list mode: 'parts' shows the full part groups catalog, 'checklist' shows inspection points */
   bodyMode?: 'parts' | 'actions' | 'inspection';
@@ -119,6 +121,8 @@ export interface PropKitDefinition {
   usageNote: string;
   /** Base bounding size in world units (millimeters) used for orthographic framing */
   defaultFrustumSize: number;
+  /** Minimum width / height ratio needed to frame the complete assembly. */
+  overviewAspect?: number;
   explodedFrustumSize: number;
   defaultCamera: CameraPreset;
   topCamera: CameraPreset;

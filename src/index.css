@@ -60,10 +60,94 @@
 
 .workshop-range {
   appearance: none;
+  min-width: 0;
   height: 5px;
   border-radius: 999px;
   background: #dde4de;
   accent-color: #006d5b;
+}
+
+.trial-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+/* Keep touch controls in normal flow outside the WebGL surface. */
+@media (width < 64rem) {
+  .assembly-stage > .workshop-dot-grid {
+    height: clamp(240px, 39svh, min(82vw, 440px));
+  }
+
+  .assembly-controls {
+    container-type: inline-size;
+  }
+
+  .assembly-controls button {
+    min-height: 32px;
+    min-width: 32px;
+  }
+
+  .assembly-controls .workshop-range {
+    height: 24px;
+    background: linear-gradient(#dde4de, #dde4de) center / 100% 5px no-repeat;
+  }
+
+  @container (width < 560px) {
+    .trial-height {
+      display: contents;
+    }
+
+    .trial-height > div {
+      order: 1;
+      flex-basis: 100%;
+    }
+
+    .trial-header {
+      column-gap: 4px;
+    }
+
+    .card-options > div {
+      padding: 6px;
+    }
+
+    .card-options > div > div:first-child {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-options > div > div:last-child {
+      justify-content: center;
+    }
+
+    .card-options > div > div:last-child > span,
+    .view-tools button > span {
+      display: none;
+    }
+  }
+
+  @container (width < 320px) {
+    .trial-header svg {
+      display: none;
+    }
+  }
+}
+
+/* Short landscape screens have room for the controls beside the model. */
+@media (35rem <= width < 64rem) and (max-height: 32rem) {
+  .assembly-stage {
+    display: grid;
+    grid-template-columns: 1fr max(19rem, 44%);
+    align-items: start;
+  }
+
+  .assembly-actions {
+    grid-column: 1 / -1;
+  }
+
+  .assembly-stage > .workshop-dot-grid {
+    position: sticky;
+    top: 4rem;
+    height: max(180px, 100svh - 7rem);
+  }
 }
 
 .workshop-range::-webkit-slider-thumb {

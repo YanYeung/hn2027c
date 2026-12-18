@@ -445,6 +445,7 @@ const STEPS: PropStepDefinition[] = [
   {
     index: 1,
     title: '拼竖杆并插进底座',
+    overviewFrustumSize: 2740,
     summary: '先把两根竖杆各自拧紧接长，再插进两个半圆底座摆成门框。',
     highlightParts: [0, 1, 2, 3],
     actions: [

@@ -168,8 +168,9 @@ export const AssemblyViewport = forwardRef<
     if (!container || !canvasMount) return;
 
     const isSoftwareGl = detectSoftwareWebGL();
-    const width = Math.max(container.clientWidth, 320);
-    const height = Math.max(container.clientHeight, 320);
+    const desktopLayout = window.matchMedia('(min-width: 64rem)');
+    const width = Math.max(container.clientWidth, 1);
+    const height = Math.max(container.clientHeight, 1);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
@@ -262,10 +263,13 @@ export const AssemblyViewport = forwardRef<
 
     const applyCameraFrustum = (frustum: number, w: number, h: number) => {
       const a = Math.max(w, 1) / Math.max(h, 1);
-      camera.left = (-frustum * a) / 2;
-      camera.right = (frustum * a) / 2;
-      camera.top = frustum / 2;
-      camera.bottom = -frustum / 2;
+      const { defaultFrustumSize, overviewAspect = 1 } = propsRef.current.kit;
+      const minWidth = Math.min(defaultFrustumSize, frustum) * overviewAspect;
+      const halfHeight = Math.max(frustum, minWidth / a) / 2;
+      camera.left = -halfHeight * a;
+      camera.right = halfHeight * a;
+      camera.top = halfHeight;
+      camera.bottom = -halfHeight;
       camera.updateProjectionMatrix();
     };
 
@@ -312,7 +316,8 @@ export const AssemblyViewport = forwardRef<
         engine.goalZoom = preset.zoom ?? 1;
         engine.targetFrustum = nextFrustum;
 
-        if (immediate || isSoftwareGl) {
+        // Start mobile animations with the entire first pose already in frame.
+        if (immediate || isSoftwareGl || !desktopLayout.matches) {
           engine.currentFrustum = nextFrustum;
           controls.target.copy(engine.goalTarget);
           camera.position.copy(engine.goalPos);
@@ -399,8 +404,8 @@ export const AssemblyViewport = forwardRef<
       const centerY = h * 0.48;
       const minX = 40;
       const maxX = Math.max(minX + 40, w - 40);
-      const minY = 58;
-      const maxY = Math.max(minY + 40, h - 108);
+      const minY = desktopLayout.matches ? 58 : 18;
+      const maxY = Math.max(minY + 40, h - (desktopLayout.matches ? 108 : 18));
 
       const items: {
         i: number;
@@ -764,8 +769,8 @@ export const AssemblyViewport = forwardRef<
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const nextW = Math.max(Math.round(entry.contentRect.width), 240);
-      const nextH = Math.max(Math.round(entry.contentRect.height), 240);
+      const nextW = Math.max(Math.round(entry.contentRect.width), 1);
+      const nextH = Math.max(Math.round(entry.contentRect.height), 1);
       renderer.setSize(nextW, nextH, false);
       applyCameraFrustum(engine.currentFrustum, nextW, nextH);
       requestRender();
