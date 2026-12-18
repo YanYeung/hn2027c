@@ -9,6 +9,7 @@ export const PROP_KITS: PropKitDefinition[] = [
   precisionGridKit,
   mobilePlatformKit,
   targetSearchKit,
+  complexInspectionKit,
 ];
 
 export const UPCOMING_KIT_SLOTS: UpcomingKitSlot[] = [];
